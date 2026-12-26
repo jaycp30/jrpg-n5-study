@@ -1,0 +1,80 @@
+# jrpg-n5-study: plan
+
+A small JRPG-style town for practising Japanese by reading, typing and listening. No fighting. You walk a shopping street and talk to the people in it.
+
+## Goals
+
+- Reading, writing (typing sentences) and listening. Not pronunciation.
+- Starting level (2026-12-26): reads hiragana and katakana, knows fewer than ten kanji words.
+- The target is one web novel. The game's vocabulary, kanji and grammar aim at it.
+- `content/novel-words.csv` is that novel's word list: 1,485 words, and the top 527 cover 90% of its text.
+
+## Rules
+
+- No text from the novel in this repo, and none of its characters in the game. Word counts are fine, including the character names in `content/novel-words.csv` (marked `yes` in the `name` column). The novel's text lives in `private/`, which git ignores.
+- No keys or account details in the repo or the image. Config comes from environment variables.
+- The game must work with AI switched off.
+- Scripted lines are the core. AI replies are extra and are labelled as unchecked.
+
+## Decisions
+
+| Area | Choice |
+|---|---|
+| Game | Three.js, TypeScript, Vite |
+| Server | Small TypeScript server: serves the game, `/api` for AI |
+| Packaging | One container image. Local on OrbStack, online on ECS Express Mode |
+| Voices | VOICEVOX, one audio file per scripted line, generated ahead of time |
+| AI | NPC replies, corrections of what I type, "explain this line" |
+| Model | A setting. Start with Sonnet 5.6; compare with Haiku 5.5 and Amazon Ergo |
+| AI hosting | Direct model calls from the game's server. AgentCore only if an NPC later needs memory or tools (checked 2026-12-26) |
+| Login | Cognito, before any AI feature is on online |
+| Infrastructure | Terraform. GitHub Actions builds and pushes the image |
+| Look | Ink line and watercolour wash, tactics-RPG diorama, painted scenery |
+| Fonts | Klee One for dialogue; Yomogi or Zen Kurenaido for signs; Patrick Hand or Kalam for English |
+
+## Build order
+
+### Phase 0: setup (done 2026-12-26)
+Repo, word splitter (`tools/wordlist.py`), novel word list.
+
+### Phase 1: a playable corner, local (built 2026-12-26)
+- One street corner built from placeholder shapes, one NPC
+- Dialogue box showing narration and spoken lines from a JSON file
+- Furigana switch, on by default
+- English switch, off by default. Matching Japanese and English phrases share a colour and an underline style, written as `[1:{紙|かみ}を]` and `[1:the paper]`
+- Lines mostly in kana, each adding one or two of the novel's most common kanji
+- Fonts bundled in the app
+- Dockerfile and compose file; runs on OrbStack
+
+Done when: I can click the NPC and read a ten-line conversation at `127.0.0.1`.
+
+Run it: `docker compose up --build --wait -d`, then open <http://127.0.0.1:8080>. Stop it with `docker compose down`. While editing, `npm run dev` serves on <http://127.0.0.1:5173>. Checks: `npm test` and `npm run build`.
+
+### Phase 2: content and listening
+- Three shops (café, sweets, stationery), one NPC each
+- Lines aimed at the novel's most common kanji and its casual patterns (って, んだ/んです, かな, じゃない)
+- Novel-style narration in plain form
+- "Percent of the novel's kanji met" progress
+- VOICEVOX audio per line; listen-first mode, replay, slow playback, dictation
+- Tap a word for its meaning (needs a dictionary; check the licence first)
+- Approved 2026-12-26: downloading the VOICEVOX image (about 2 GB) and a dictionary once its licence is checked
+
+### Phase 3: the look
+- One art test scene before anything else
+- Paper and ink screen effects, dialogue box styling
+- Generated images need a credit estimate and a licence check first
+
+### Phase 4: AI
+- `/api` routes: NPC reply, correction, explanation
+- An eval of about 30 sentences with planted mistakes, including correct ones that must be left alone
+- Compare the three models on score, speed and cost per reply
+
+### Phase 5: AWS
+- Terraform: ECR, ECS Express Mode (ARM64), IAM roles, Cognito, budget alarm
+- GitHub Actions signs in to AWS without stored keys
+- "Off" means deleting the service
+
+## Open
+
+- Who checks the scripted lines: there is no teacher, so one paid tutor session or a correction community
+- Whether NPCs need walking sprites, or stand still in the first version

@@ -1,0 +1,168 @@
+:root {
+  --ink: #3a3230;
+  --paper: #fbf5e8;
+  --accent: #a8382e;
+  font-family: 'Klee One', serif;
+  color: var(--ink);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+#scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+button,
+.switches {
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  padding: 0.5rem 1rem;
+}
+
+button,
+label {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.switches {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  display: flex;
+  gap: 1.25rem;
+}
+
+label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.switches input {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+#talk {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1.25rem;
+  padding: 0.6rem 2rem;
+}
+
+#dialogue {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(46rem, calc(100% - 2rem));
+  padding: 1rem 1.5rem;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.speaker {
+  margin: 0;
+  min-height: 1.6rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.text {
+  margin: 0;
+  min-height: 7.5rem;
+  font-size: clamp(1.4rem, 4vw, 1.75rem);
+  line-height: 2.1;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.narration .text {
+  color: #5d5450;
+}
+
+rt {
+  font-size: 0.5em;
+  user-select: none;
+}
+
+body:not(.show-furigana) rt {
+  display: none;
+}
+
+.english {
+  display: none;
+  margin: 0;
+  min-height: 3.75rem;
+  font-size: 1.15rem;
+  line-height: 1.6;
+}
+
+.show-english .english {
+  display: block;
+}
+
+.show-english .text {
+  min-height: 3.75rem;
+}
+
+/* Each match has its own underline too, so it does not depend on colour alone. */
+.show-english :is(.phrase-1, .phrase-2, .phrase-3, .phrase-4) {
+  text-decoration: underline 2px;
+  text-underline-offset: 0.3em;
+}
+
+.show-english .phrase-1 {
+  color: #1f5fa8;
+}
+
+.show-english .phrase-2 {
+  color: #b23a0e;
+  text-decoration-style: dashed;
+}
+
+.show-english .phrase-3 {
+  color: #1d6f42;
+  text-decoration-style: double;
+}
+
+.show-english .phrase-4 {
+  color: #7b3f9d;
+  text-decoration-style: dotted;
+}
+
+#dialogue footer {
+  margin-top: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}

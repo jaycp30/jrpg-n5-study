@@ -1,0 +1,23 @@
+# Understanding checklist
+
+Ticked when I can explain the item myself, not when it is built.
+
+## Phase 0: setup and planning
+
+- [ ] Why the novel's text stays in `private/` and only word counts are in the repo
+- [ ] What a word splitter does, and why counting Japanese words needs one
+- [ ] Why the reading column in `novel-words.csv` is only a guess
+- [ ] The three parts of an eval: inputs, a way to run them, a way to grade
+- [ ] Why correct sentences belong in an eval for a tutor
+- [ ] Why a small score gap on 25 cases run once proves nothing
+- [ ] Why the server, not the browser, holds the AWS credentials
+- [ ] Why "off" on ECS Express means deleting the service
+
+## Phase 1: a playable corner
+
+- [ ] Why the dialogue box is HTML on top of the canvas and not drawn in Three.js
+- [ ] What `{紙|かみ}` turns into in the browser, and why the reading stays out of the plain text
+- [ ] What the content tests can check about the Japanese, and what they cannot
+- [ ] Why one press of Enter skipped line 1, and what `preventDefault` changed
+- [ ] Why the server listens on `0.0.0.0` in the container but the port is still private to this Mac
+- [ ] Why the image is built in two stages
