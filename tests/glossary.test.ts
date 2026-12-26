@@ -1,13 +1,13 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import type { Conversation } from '../src/dialogue.ts'
+import { allLines, type Conversation } from '../src/conversation.ts'
 import { parsePhrases } from '../src/phrases.ts'
 
 const read = (path: string) => JSON.parse(readFileSync(new URL(`../content/${path}`, import.meta.url), 'utf8'))
 const chosen = Object.keys(read('words.json'))
 const files = readdirSync(new URL('../content/dialogue/', import.meta.url))
 const conversations: Conversation[] = files.map((file) => read(`dialogue/${file}`))
-const lines = conversations.flatMap((conversation) => conversation.lines)
+const lines = conversations.flatMap(allLines)
 
 describe('word meanings', () => {
   it('has one list of words for every phrase', () => {

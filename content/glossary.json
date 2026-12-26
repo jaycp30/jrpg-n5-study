@@ -477,6 +477,23 @@
     },
     "てもいい": {
       "meaning": "indicates permission"
+    },
+    "ありがとうございます": {
+      "meaning": "thank you"
+    },
+    "でも": {
+      "meaning": "but; however; though"
+    },
+    "ね": {
+      "meaning": "right?; isn't it?; doesn't it?",
+      "note": "at sentence end; used as a request for confirmation or agreement"
+    },
+    "はい": {
+      "meaning": "yes; that is correct"
+    },
+    "すみません": {
+      "meaning": "excuse me; pardon me; I'm sorry",
+      "note": "used to apologize or get someone's attention"
     }
   }
 }

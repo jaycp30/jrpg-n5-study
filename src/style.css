@@ -392,6 +392,56 @@ body:not(.show-dictation) .result {
   color: #1f5fa8;
 }
 
+.replies {
+  display: none;
+  margin-top: 0.5rem;
+  outline: none;
+}
+
+.choosing .replies {
+  display: block;
+}
+
+.choosing .next {
+  visibility: hidden;
+}
+
+.choosing .result {
+  display: none;
+}
+
+.choosing :is(.text, .english) {
+  min-height: 0;
+}
+
+.replies p {
+  margin: 0 0 0.4rem;
+  font-size: 0.95rem;
+}
+
+.replies small {
+  margin-left: 0.6rem;
+  font-size: 0.75rem;
+}
+
+.replies div {
+  display: grid;
+  gap: 0.5rem;
+}
+
+#dialogue .replies button {
+  padding-block: 0.35rem;
+  font-size: clamp(1.1rem, 3.2vw, 1.3rem);
+  line-height: 1.9;
+  text-align: left;
+  white-space: normal;
+  word-break: keep-all;
+}
+
+.replies button:hover {
+  background: #f3dfae;
+}
+
 .text-hidden :is(.text, .english) {
   visibility: hidden;
 }

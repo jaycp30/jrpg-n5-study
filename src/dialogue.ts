@@ -1,20 +1,8 @@
+import { allLines, isChoice, Story, type Choice, type Conversation, type Line, type Reply } from './conversation.ts'
 import { checkDictation } from './dictation.ts'
-import { renderPhrases, toPlainText } from './phrases.ts'
+import { renderPhrases, renderPlain, toPlainText } from './phrases.ts'
 import { MeaningPanel } from './meaning.ts'
 import type { VoicePlayer } from './voice.ts'
-
-export interface Line {
-  /** Left out for narration. */
-  speaker?: string
-  text: string
-  /** Words in each numbered phrase, as keys of content/words.json. */
-  words: string[]
-  english: string
-}
-
-export interface Conversation {
-  lines: Line[]
-}
 
 interface DialogueEvents {
   /** Runs when a line becomes visible, with its plain text. */
@@ -31,12 +19,14 @@ export class DialogueBox {
   readonly #next: HTMLButtonElement
   readonly #answer: HTMLInputElement
   readonly #result: HTMLElement
+  readonly #replies: HTMLElement
   readonly #meaning: MeaningPanel
   readonly #player: VoicePlayer
   readonly #events: DialogueEvents
-  #lines: Line[] = []
-  #voices: string[] = []
-  #index = 0
+  #story = new Story({ lines: [] })
+  #voices = new Map<Line, string>()
+  /** The line on screen. It stays there while the player chooses a reply to it. */
+  #line!: Line
   #sound = true
   #listenFirst = false
   #dictation = false
@@ -50,12 +40,13 @@ export class DialogueBox {
     this.#next = find<HTMLButtonElement>(root, '.next')
     this.#answer = find<HTMLInputElement>(root, '.answer input')
     this.#result = find(root, '.result')
+    this.#replies = find(root, '.replies')
     this.#meaning = new MeaningPanel(find(root, '.meaning'), this.#text, (id) => this.#line.words[id - 1]!)
     this.#player = player
     this.#events = events
 
     root.addEventListener('click', (event) => {
-      const onOtherControl = event.target instanceof Element && event.target.closest('.audio, .answer, .meaning, [role=button]')
+      const onOtherControl = event.target instanceof Element && event.target.closest('.audio, .answer, .replies, .meaning, [role=button]')
       const selectingText = !document.getSelection()?.isCollapsed
       if (!onOtherControl && !selectingText) this.advance()
     })
@@ -91,23 +82,24 @@ export class DialogueBox {
   }
 
   open(conversation: Conversation, voices: string[]): void {
-    if (voices.length !== conversation.lines.length) throw new Error('Run "npm run voices": some lines have no audio')
-    this.#lines = conversation.lines
-    this.#voices = voices
-    this.#index = 0
+    const lines = allLines(conversation)
+    if (voices.length !== lines.length) throw new Error('Run "npm run voices": some lines have no audio')
+    this.#voices = new Map(lines.map((line, index) => [line, voices[index]!]))
+    this.#story = new Story(conversation)
     this.#root.hidden = false
-    this.#showLine()
+    this.#showStep()
   }
 
   advance(): void {
+    if (this.#isChoosing) return
     if (this.#isTextHidden) {
       this.#revealText()
       this.#next.focus()
       return
     }
-    this.#index += 1
-    if (this.#index < this.#lines.length) {
-      this.#showLine()
+    this.#story.next()
+    if (this.#story.current) {
+      this.#showStep()
       return
     }
     this.#player.stop()
@@ -115,10 +107,8 @@ export class DialogueBox {
     this.#events.onClose()
   }
 
-  get #line(): Line {
-    const line = this.#lines[this.#index]
-    if (!line) throw new Error(`No dialogue line at index ${this.#index}`)
-    return line
+  get #isChoosing(): boolean {
+    return this.#root.classList.contains('choosing')
   }
 
   get #isTextHidden(): boolean {
@@ -132,8 +122,7 @@ export class DialogueBox {
   }
 
   #labelNext(): void {
-    const isLast = this.#index === this.#lines.length - 1
-    this.#next.textContent = this.#isTextHidden ? 'みる' : isLast ? 'おわり' : 'つぎ'
+    this.#next.textContent = this.#isTextHidden ? 'みる' : this.#story.isLastStep ? 'おわり' : 'つぎ'
   }
 
   #checkAnswer(): void {
@@ -154,23 +143,53 @@ export class DialogueBox {
   }
 
   #playLine(options?: { slow: boolean }): void {
-    void this.#player.play(this.#voices[this.#index]!, options)
+    void this.#player.play(this.#voices.get(this.#line)!, options)
   }
 
-  #showLine(): void {
-    const line = this.#line
-    const typing = this.#sound && this.#dictation
+  #showStep(): void {
+    const step = this.#story.current!
+    const { line, of } = this.#story.position
+    this.#count.textContent = `${line} / ${of}`
+    this.#result.replaceChildren()
+    if (isChoice(step)) this.#showReplies(step)
+    else this.#showLine(step)
+  }
+
+  #showReplies({ replies }: Choice): void {
+    this.#root.classList.add('choosing')
+    this.#meaning.reset()
+    const buttons = replies.map((reply) => {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.append(renderPlain(reply.lines[0]!.text))
+      button.addEventListener('click', () => this.#choose(reply))
+      return { button, order: Math.random() }
+    })
+    buttons.sort((a, b) => a.order - b.order)
+    find(this.#replies, 'div').replaceChildren(...buttons.map(({ button }) => button))
+    // Not the first button: a held Enter key would press it at once.
+    this.#replies.focus()
+  }
+
+  #choose(reply: Reply): void {
+    this.#story.choose(reply)
+    this.#root.classList.remove('choosing')
+    this.#showLine(reply.lines[0]!, { justChosen: true })
+  }
+
+  #showLine(line: Line, { justChosen = false } = {}): void {
+    this.#line = line
+    // The player has just read a chosen reply, so there is no point in hiding it.
+    const typing = this.#sound && this.#dictation && !justChosen
 
     this.#root.classList.toggle('narration', !line.speaker)
-    this.#root.classList.toggle('text-hidden', typing || (this.#sound && this.#listenFirst))
+    this.#root.classList.toggle('text-hidden', typing || (this.#sound && this.#listenFirst && !justChosen))
     this.#root.classList.toggle('typing', typing)
     this.#answer.value = ''
-    this.#result.replaceChildren()
     this.#speaker.textContent = line.speaker ?? ''
     this.#text.replaceChildren(renderPhrases(line.text))
     this.#meaning.reset()
     this.#english.replaceChildren(renderPhrases(line.english))
-    this.#count.textContent = `${this.#index + 1} / ${this.#lines.length}`
     this.#labelNext()
     if (!this.#isTextHidden) this.#events.onRead(toPlainText(line.text))
     if (this.#sound) this.#playLine()

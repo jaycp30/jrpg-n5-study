@@ -69,6 +69,15 @@ Voices are set in `content/voices.json`; terms and credit are in `content/voice/
 - Done 2026-12-26: one art test scene (the café), then the whole square, the four people and the dialogue box in ink and watercolour. All of it is code: `src/models.ts` builds the shapes, `src/ink-wash.ts` paints them
 - Checked 2026-12-26: Higgsfield's terms put no limit on publishing its images, and one round of test images is about 16 credits. Not needed for the scenery. Optional later for large face portraits
 
+### Phase 3b: people who answer back
+Ideas borrowed from the visual novel notes in [Claude Code Game Studios](https://github.com/Donchitos/Claude-Code-Game-Studios); nothing is copied or installed. All of it is scripted, so it works with AI switched off.
+1. Done 2026-12-26 for the sweets shop: choose a reply and the person reacts. A reply marked `"again": true` is a misunderstanding: the person explains and the player chooses once more. The other three conversations still need choices
+2. They remember: something said to モモ comes up later with ハル
+3. A log of lines already read, with the voice and word meanings, for review
+4. Faces that react: a smile or a surprised look
+
+Each choice needs at least two replies that fit, and every reply starts with a わたし line. English stays hidden on the choices, so they have to be read in Japanese.
+
 ### Phase 4: AI
 - `/api` routes: NPC reply, correction, explanation
 - An eval of about 30 sentences with planted mistakes, including correct ones that must be left alone

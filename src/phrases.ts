@@ -30,6 +30,10 @@ export const toPlainText = (markup: string) => segmentsOf(markup).map(({ text })
 
 export const toKana = (markup: string) => segmentsOf(markup).map(({ text, reading }) => reading ?? text).join('')
 
+/** Furigana, without the numbered phrases. */
+export const renderPlain = (markup: string) =>
+  renderFurigana(parsePhrases(markup).map((phrase) => phrase.markup).join(''))
+
 export function renderPhrases(markup: string): DocumentFragment {
   const fragment = document.createDocumentFragment()
   for (const { id, markup: phrase } of parsePhrases(markup)) {

@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import type { Conversation } from '../src/dialogue.ts'
+import { allLines, type Conversation } from '../src/conversation.ts'
 import { parseFurigana } from '../src/furigana.ts'
 import { parsePhrases } from '../src/phrases.ts'
 
@@ -15,7 +15,7 @@ const wordList = readFileSync(new URL('../content/novel-words.csv', import.meta.
 const novelKanji = new Set(kanjiIn(wordList))
 
 describe.each(readdirSync(dialogueFolder))('%s', (file) => {
-  const { lines }: Conversation = JSON.parse(readFileSync(new URL(file, dialogueFolder), 'utf8'))
+  const lines = allLines(JSON.parse(readFileSync(new URL(file, dialogueFolder), 'utf8')) as Conversation)
   const parsed = lines.map((line) => parsePhrases(line.text).flatMap(({ markup }) => parseFurigana(markup)))
 
   it('gives every kanji a reading written in kana', () => {

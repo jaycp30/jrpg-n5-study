@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import voices from '../content/voices.json' with { type: 'json' }
-import type { Line } from '../src/dialogue.ts'
+import type { Line } from '../src/conversation.ts'
 import { toKana, toPlainText } from '../src/phrases.ts'
 
 export interface VoiceJob {

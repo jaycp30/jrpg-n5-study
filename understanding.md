@@ -48,3 +48,9 @@ Ticked when I can explain the item myself, not when it is built.
 - [ ] How the shader finds where to put an ink line
 - [ ] Why the noise is calculated once and stored, and what that did to the drawing time
 - [ ] Why the hand-drawn border is a separate layer behind the text
+
+## Phase 3b: people who answer back
+
+- [ ] What happens to the list of lines when a reply is chosen, and why the choice comes back after a misunderstanding
+- [ ] Why a misunderstanding does not change the "4 / 12" count
+- [ ] Why the first reply is not selected automatically when the choices appear

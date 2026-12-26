@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:f
 import { basename, join } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
-import type { Conversation } from '../src/dialogue.ts'
+import { allLines, type Conversation } from '../src/conversation.ts'
 import { voiceJob, type VoiceJob } from './voice-files.ts'
 
 interface AudioQuery {
@@ -78,11 +78,11 @@ await waitForEngine()
 const ids = await styleIds()
 
 for (const dialogueFile of readdirSync(dialogueFolder)) {
-  const { lines }: Conversation = JSON.parse(readFileSync(join(dialogueFolder, dialogueFile), 'utf8'))
+  const conversation: Conversation = JSON.parse(readFileSync(join(dialogueFolder, dialogueFile), 'utf8'))
   const folder = join(voiceFolder, basename(dialogueFile, '.json'))
   mkdirSync(folder, { recursive: true })
 
-  const jobs = lines.map(voiceJob)
+  const jobs = allLines(conversation).map(voiceJob)
   for (const job of jobs) {
     const output = join(folder, job.file)
     if (existsSync(output)) continue
