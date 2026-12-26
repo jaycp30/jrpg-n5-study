@@ -44,18 +44,22 @@ talkButton.addEventListener('click', startTalking)
 setUpSwitch('furigana', true)
 setUpSwitch('english', false)
 setUpSwitch('listen-first', false, (on) => (dialogue.listenFirst = on))
+setUpSwitch('dictation', false, (on) => (dialogue.dictation = on))
 setUpSwitch('sound', true, (on) => {
   dialogue.sound = on
-  find<HTMLInputElement>(document, '#listen-first').disabled = !on
+  for (const id of ['listen-first', 'dictation']) find<HTMLInputElement>(document, `#${id}`).disabled = !on
 })
 
 const characters = new Set(Object.values(voices).map(({ character }) => `VOICEVOX:${character}`))
 find(document, '.credit').textContent = `こえ　${[...characters].join('　')}`
 
-// A focused button handles Enter itself. preventDefault stops the same key press from
+const handlesEnter = (target: EventTarget | null) =>
+  target instanceof HTMLButtonElement || (target instanceof HTMLInputElement && target.type === 'text')
+
+// Buttons and the dictation box handle Enter themselves. preventDefault stops the same key press from
 // also clicking the button that receives focus when the dialogue opens.
 document.addEventListener('keydown', (event) => {
-  if (event.key !== 'Enter' || event.repeat || event.target instanceof HTMLButtonElement) return
+  if (event.key !== 'Enter' || event.repeat || handlesEnter(event.target)) return
   event.preventDefault()
   if (dialogue.isOpen) dialogue.advance()
   else startTalking()

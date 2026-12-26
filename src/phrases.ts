@@ -39,6 +39,7 @@ export function renderPhrases(markup: string): DocumentFragment {
     }
     const span = document.createElement('span')
     span.className = `phrase-${id}`
+    span.dataset.phrase = String(id)
     span.append(renderFurigana(phrase))
     fragment.append(span)
   }

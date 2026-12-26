@@ -150,7 +150,7 @@ body:not(.show-furigana) rt {
 
 /* Each match has its own underline too, so it does not depend on colour alone. */
 .show-english :is(.phrase-1, .phrase-2, .phrase-3, .phrase-4) {
-  text-decoration: underline 2px;
+  text-decoration: underline solid 2px;
   text-underline-offset: 0.3em;
 }
 
@@ -216,6 +216,103 @@ body:not(.show-furigana) rt {
 
 body:not(.show-sound) .audio {
   display: none;
+}
+
+.text [role='button'] {
+  cursor: help;
+}
+
+body:not(.show-english) .text [role='button'] {
+  text-decoration: underline dotted 1px;
+  text-underline-offset: 0.3em;
+}
+
+.text [aria-expanded='true'] {
+  background: #f3dfae;
+}
+
+.meaning {
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  left: -2px;
+  right: -2px;
+  max-height: 40dvh;
+  overflow-y: auto;
+  padding: 0.75rem 1.5rem;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  cursor: auto;
+}
+
+.meaning dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.35rem 1.25rem;
+  margin: 0 0 0.5rem;
+}
+
+.meaning dt {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.meaning dd {
+  margin: 0;
+  align-self: center;
+}
+
+.meaning .note {
+  display: block;
+  font-size: 0.85rem;
+  color: #5d5450;
+}
+
+.meaning a {
+  color: inherit;
+}
+
+.answer {
+  display: none;
+  gap: 0.5rem;
+}
+
+.typing .answer {
+  display: flex;
+}
+
+.typing :is(.text, .english) {
+  display: none !important;
+}
+
+.answer input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  font-size: 1.4rem;
+  color: inherit;
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+}
+
+.result {
+  margin: 0.5rem 0 0;
+  min-height: 2.2rem;
+  font-size: 1.25rem;
+}
+
+body:not(.show-dictation) .result {
+  display: none;
+}
+
+.result .extra {
+  color: var(--accent);
+}
+
+.result .missing {
+  color: #1f5fa8;
 }
 
 .text-hidden :is(.text, .english) {

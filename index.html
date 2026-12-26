@@ -26,14 +26,36 @@
         <input id="listen-first" type="checkbox" />
         ききとり
       </label>
+      <label>
+        <input id="dictation" type="checkbox" />
+        かきとり
+      </label>
     </div>
 
     <button id="talk" type="button">はなす</button>
 
     <section id="dialogue" aria-label="かいわ" hidden>
+      <aside class="meaning" aria-live="polite" hidden>
+        <dl></dl>
+        <small>
+          <a href="https://www.edrdg.org/edrdg/licence.html" target="_blank" rel="noopener">JMdict © EDRDG, CC BY-SA 4.0</a>
+        </small>
+      </aside>
       <p class="speaker"></p>
       <p class="text" aria-live="polite"></p>
       <p class="english" lang="en"></p>
+      <form class="answer">
+        <input
+          type="text"
+          aria-label="きいた ことばを かく"
+          placeholder="ひらがなで かいて ください"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+        />
+        <button type="submit">こたえる</button>
+      </form>
+      <p class="result" aria-live="polite"></p>
       <footer>
         <span class="count"></span>
         <span class="audio">

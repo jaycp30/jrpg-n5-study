@@ -1,0 +1,179 @@
+{
+  "source": "JMdict, © Electronic Dictionary Research and Development Group (https://www.edrdg.org/)",
+  "licence": "CC BY-SA 4.0. This applies to this file, not to the code. https://www.edrdg.org/edrdg/licence.html",
+  "dictionaryDate": "2026-12-21",
+  "words": {
+    "店": {
+      "reading": "みせ",
+      "meaning": "store; shop; establishment"
+    },
+    "の": {
+      "meaning": "indicates possessive",
+      "note": "orig. written 乃 or 之"
+    },
+    "まえ": {
+      "meaning": "in front (of); before (e.g. a building)"
+    },
+    "に": {
+      "meaning": "at; in; on",
+      "note": "indicates place or time"
+    },
+    "おんな": {
+      "meaning": "woman; female",
+      "note": "less polite than 女性 or 女の人"
+    },
+    "女": {
+      "reading": "おんな",
+      "meaning": "woman; female",
+      "note": "less polite than 女性 or 女の人"
+    },
+    "人": {
+      "reading": "ひと",
+      "meaning": "person; someone; somebody"
+    },
+    "が": {
+      "meaning": "indicates the subject of a sentence"
+    },
+    "いる": {
+      "meaning": "to be (of animate objects); to exist"
+    },
+    "紙": {
+      "reading": "かみ",
+      "meaning": "paper"
+    },
+    "を": {
+      "meaning": "indicates direct object of action"
+    },
+    "もつ": {
+      "meaning": "to hold (in one's hand); to take; to carry"
+    },
+    "て": {
+      "meaning": "particle used to connect to auxiliary verbs",
+      "note": "as in て-いる, て-いく, etc."
+    },
+    "て#2": {
+      "meaning": "(and) then",
+      "note": "indicates sequential relation"
+    },
+    "じっと": {
+      "meaning": "fixedly (e.g. gaze, stare); intently (e.g. listen, think)"
+    },
+    "見る": {
+      "reading": "みる",
+      "meaning": "to see; to look; to watch"
+    },
+    "〜いる": {
+      "meaning": "to be ...-ing",
+      "note": "after the -te form of a verb; indicates continuing action"
+    },
+    "〜いる#2": {
+      "meaning": "to have ...-ed; to be ...-ed",
+      "note": "after the -te form of a verb; indicates continuing state"
+    },
+    "あ": {
+      "meaning": "ah; oh",
+      "note": "expression of surprise, recollection, etc."
+    },
+    "こんにちは": {
+      "meaning": "hello; good day; good afternoon",
+      "note": "は is pronounced as わ"
+    },
+    "これ": {
+      "meaning": "this; this one",
+      "note": "indicating an item near the speaker, the action of the speaker, or the current topic"
+    },
+    "読む": {
+      "reading": "よむ",
+      "meaning": "to read"
+    },
+    "ください": {
+      "meaning": "please (do for me)",
+      "note": "after te-form of a verb or a noun prefixed with o- or go-"
+    },
+    "私": {
+      "reading": "わたし",
+      "meaning": "I; me",
+      "note": "slightly formal or feminine"
+    },
+    "は": {
+      "meaning": "indicates sentence topic",
+      "note": "pronounced わ in modern Japanese"
+    },
+    "た": {
+      "meaning": "did; (have) done",
+      "note": "だ after certain verb forms; indicates past or completed action"
+    },
+    "何も": {
+      "reading": "なにも",
+      "meaning": "(not) anything; (nothing) at all; (not) any",
+      "note": "with neg. verb"
+    },
+    "書く": {
+      "reading": "かく",
+      "meaning": "to write; to compose; to pen"
+    },
+    "ない": {
+      "meaning": "not",
+      "note": "verb-negating suffix; may indicate question or invitation with rising intonation"
+    },
+    "あの": {
+      "meaning": "say; well; um"
+    },
+    "字": {
+      "reading": "じ",
+      "meaning": "character (esp. kanji); letter; written text"
+    },
+    "ある": {
+      "meaning": "to be; to exist; to live",
+      "note": "usu. of inanimate objects"
+    },
+    "〜ある": {
+      "meaning": "to exist (in a completed state); to be (something unchanged in its current state)",
+      "note": "after the ～て form of a transitive verb"
+    },
+    "ます": {
+      "meaning": "expresses politeness towards the listener (or reader)",
+      "note": "attaches to the -masu stem of a verb"
+    },
+    "ん": {
+      "meaning": "not",
+      "note": "after the -nai stem of a verb and for サ変 as せ～ぬ(ん)"
+    },
+    "よ": {
+      "meaning": "hey; you",
+      "note": "at sentence-end; indicates certainty, emphasis, contempt, request, warning, etc."
+    },
+    "え": {
+      "meaning": "eh?; what?; oh?"
+    },
+    "昨日": {
+      "reading": "きのう",
+      "meaning": "yesterday"
+    },
+    "うら": {
+      "meaning": "opposite side; bottom; other side"
+    },
+    "こっち": {
+      "meaning": "this (one)",
+      "note": "something physically close to the speaker"
+    },
+    "です": {
+      "meaning": "be; is"
+    },
+    "大きい": {
+      "reading": "おおきい",
+      "meaning": "big; large; great"
+    },
+    "一言": {
+      "reading": "ひとこと",
+      "meaning": "single word; a few words; brief comment"
+    },
+    "ないで": {
+      "meaning": "don't",
+      "note": "used in sentence-final position as an indirect prohibition"
+    },
+    "と": {
+      "meaning": "used for quoting (thoughts, speech, etc.)"
+    }
+  }
+}

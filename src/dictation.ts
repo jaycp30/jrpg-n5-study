@@ -1,0 +1,60 @@
+import { parseFurigana } from './furigana.ts'
+import { parsePhrases, toKana } from './phrases.ts'
+
+export interface Piece {
+  kind: 'match' | 'extra' | 'missing'
+  text: string
+}
+
+export interface Result {
+  correct: boolean
+  /** The answer lined up with the script. Missing characters show as "＿" so nothing is given away. */
+  pieces: Piece[]
+}
+
+const normalise = (text: string) => text.normalize('NFKC').replace(/[\s\p{P}\p{S}]/gu, '')
+
+/** Compares what was typed with the line. Kanji from the line count the same as their reading. */
+export function checkDictation(answer: string, markup: string): Result {
+  const typed = [...normalise(replaceKanji(answer, markup))]
+  const script = [...normalise(toKana(markup))]
+  return { correct: typed.join('') === script.join(''), pieces: align(typed, script) }
+}
+
+function replaceKanji(answer: string, markup: string): string {
+  return parsePhrases(markup)
+    .flatMap((phrase) => parseFurigana(phrase.markup))
+    .filter((segment) => segment.reading)
+    .sort((a, b) => b.text.length - a.text.length)
+    .reduce((text, segment) => text.replaceAll(segment.text, segment.reading!), answer)
+}
+
+/** Lines up two texts on their longest common run of characters. */
+function align(typed: string[], script: string[]): Piece[] {
+  const common = Array.from({ length: typed.length + 1 }, () => new Array<number>(script.length + 1).fill(0))
+  for (let i = typed.length - 1; i >= 0; i -= 1) {
+    for (let j = script.length - 1; j >= 0; j -= 1) {
+      common[i]![j] = typed[i] === script[j]
+        ? common[i + 1]![j + 1]! + 1
+        : Math.max(common[i + 1]![j]!, common[i]![j + 1]!)
+    }
+  }
+
+  const pieces: Piece[] = []
+  let i = 0
+  let j = 0
+  while (i < typed.length || j < script.length) {
+    if (i < typed.length && j < script.length && typed[i] === script[j]) {
+      pieces.push({ kind: 'match', text: typed[i]! })
+      i += 1
+      j += 1
+    } else if (i < typed.length && (j === script.length || common[i + 1]![j]! >= common[i]![j + 1]!)) {
+      pieces.push({ kind: 'extra', text: typed[i]! })
+      i += 1
+    } else {
+      pieces.push({ kind: 'missing', text: '＿' })
+      j += 1
+    }
+  }
+  return pieces
+}

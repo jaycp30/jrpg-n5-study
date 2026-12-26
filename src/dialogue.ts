@@ -1,10 +1,14 @@
+import { checkDictation } from './dictation.ts'
 import { renderPhrases } from './phrases.ts'
+import { MeaningPanel } from './meaning.ts'
 import type { VoicePlayer } from './voice.ts'
 
 export interface Line {
   /** Left out for narration. */
   speaker?: string
   text: string
+  /** Words in each numbered phrase, as keys of content/words.json. */
+  words: string[]
   english: string
 }
 
@@ -19,6 +23,9 @@ export class DialogueBox {
   readonly #english: HTMLElement
   readonly #count: HTMLElement
   readonly #next: HTMLButtonElement
+  readonly #answer: HTMLInputElement
+  readonly #result: HTMLElement
+  readonly #meaning: MeaningPanel
   readonly #player: VoicePlayer
   readonly #onClose: () => void
   #lines: Line[] = []
@@ -26,6 +33,7 @@ export class DialogueBox {
   #index = 0
   #sound = true
   #listenFirst = false
+  #dictation = false
 
   constructor(root: HTMLElement, player: VoicePlayer, onClose: () => void) {
     this.#root = root
@@ -34,16 +42,23 @@ export class DialogueBox {
     this.#english = find(root, '.english')
     this.#count = find(root, '.count')
     this.#next = find<HTMLButtonElement>(root, '.next')
+    this.#answer = find<HTMLInputElement>(root, '.answer input')
+    this.#result = find(root, '.result')
+    this.#meaning = new MeaningPanel(find(root, '.meaning'), this.#text, (id) => this.#line.words[id - 1]!)
     this.#player = player
     this.#onClose = onClose
 
     root.addEventListener('click', (event) => {
-      const onAudioButton = event.target instanceof Element && event.target.closest('.audio')
+      const onOtherControl = event.target instanceof Element && event.target.closest('.audio, .answer, .meaning, [role=button]')
       const selectingText = !document.getSelection()?.isCollapsed
-      if (!onAudioButton && !selectingText) this.advance()
+      if (!onOtherControl && !selectingText) this.advance()
     })
     find(root, '.replay').addEventListener('click', () => this.#playLine())
     find(root, '.slow').addEventListener('click', () => this.#playLine({ slow: true }))
+    find(root, '.answer').addEventListener('submit', (event) => {
+      event.preventDefault()
+      this.#checkAnswer()
+    })
   }
 
   get isOpen(): boolean {
@@ -63,6 +78,12 @@ export class DialogueBox {
     if (!on && this.#isTextHidden) this.#revealText()
   }
 
+  /** Hides each new line and asks for it to be typed. */
+  set dictation(on: boolean) {
+    this.#dictation = on
+    if (!on && this.#isTextHidden) this.#revealText()
+  }
+
   open(conversation: Conversation, voices: string[]): void {
     if (voices.length !== conversation.lines.length) throw new Error('Run "npm run voices": some lines have no audio')
     this.#lines = conversation.lines
@@ -70,12 +91,12 @@ export class DialogueBox {
     this.#index = 0
     this.#root.hidden = false
     this.#showLine()
-    this.#next.focus()
   }
 
   advance(): void {
     if (this.#isTextHidden) {
       this.#revealText()
+      this.#next.focus()
       return
     }
     this.#index += 1
@@ -88,12 +109,18 @@ export class DialogueBox {
     this.#onClose()
   }
 
+  get #line(): Line {
+    const line = this.#lines[this.#index]
+    if (!line) throw new Error(`No dialogue line at index ${this.#index}`)
+    return line
+  }
+
   get #isTextHidden(): boolean {
     return this.#root.classList.contains('text-hidden')
   }
 
   #revealText(): void {
-    this.#root.classList.remove('text-hidden')
+    this.#root.classList.remove('text-hidden', 'typing')
     this.#labelNext()
   }
 
@@ -102,22 +129,45 @@ export class DialogueBox {
     this.#next.textContent = this.#isTextHidden ? 'みる' : isLast ? 'おわり' : 'つぎ'
   }
 
+  #checkAnswer(): void {
+    if (!this.#answer.value.trim()) return
+    const { correct, pieces } = checkDictation(this.#answer.value, this.#line.text)
+    if (correct) {
+      this.#revealText()
+      this.#next.focus()
+      this.#result.textContent = 'せいかい！'
+      return
+    }
+    this.#result.replaceChildren('もう すこし：', ...pieces.map(({ kind, text }) => {
+      const element = document.createElement(kind === 'extra' ? 'del' : 'span')
+      element.className = kind
+      element.textContent = text
+      return element
+    }))
+  }
+
   #playLine(options?: { slow: boolean }): void {
     void this.#player.play(this.#voices[this.#index]!, options)
   }
 
   #showLine(): void {
-    const line = this.#lines[this.#index]
-    if (!line) throw new Error(`No dialogue line at index ${this.#index}`)
+    const line = this.#line
+    const typing = this.#sound && this.#dictation
 
     this.#root.classList.toggle('narration', !line.speaker)
-    this.#root.classList.toggle('text-hidden', this.#sound && this.#listenFirst)
+    this.#root.classList.toggle('text-hidden', typing || (this.#sound && this.#listenFirst))
+    this.#root.classList.toggle('typing', typing)
+    this.#answer.value = ''
+    this.#result.replaceChildren()
     this.#speaker.textContent = line.speaker ?? ''
     this.#text.replaceChildren(renderPhrases(line.text))
+    this.#meaning.reset()
     this.#english.replaceChildren(renderPhrases(line.english))
     this.#count.textContent = `${this.#index + 1} / ${this.#lines.length}`
     this.#labelNext()
     if (this.#sound) this.#playLine()
+    if (typing) this.#answer.focus()
+    else this.#next.focus()
   }
 }
 

@@ -11,6 +11,7 @@
     "build": "tsc && vite build",
     "start": "node server/index.ts",
     "test": "vitest run",
+    "glossary": "node tools/glossary.ts",
     "voices": "docker compose up -d voicevox && node tools/voices.ts && docker compose rm -sf voicevox"
   },
   "dependencies": {

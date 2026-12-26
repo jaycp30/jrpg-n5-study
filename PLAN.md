@@ -56,11 +56,15 @@ Run it: `docker compose up --build --wait -d`, then open <http://127.0.0.1:8080>
 - Novel-style narration in plain form
 - "Percent of the novel's kanji met" progress
 - Done 2026-12-26: VOICEVOX audio per line, listen-first mode, replay, slow playback
-- Dictation: type what I heard, checked against the script
-- Tap a word for its meaning (needs a dictionary; check the licence first)
+- Done 2026-12-26: dictation, checked against the script. Kanji from the line count the same as their reading
+- Done 2026-12-26: click a phrase for the meaning of each word in it, from JMdict (CC BY-SA 4.0)
 - Approved 2026-12-26: downloading the VOICEVOX image (about 2 GB) and a dictionary once its licence is checked
 
-After editing a line, run `npm run voices` (needs Docker and `ffmpeg`). It makes only the missing audio and stops if VOICEVOX reads a kanji differently from the furigana. Voices are set in `content/voices.json`; terms and credit are in `content/voice/README.md`.
+After editing a line, run `npm run voices` (needs Docker and `ffmpeg`). It makes only the missing audio and stops if VOICEVOX reads a kanji differently from the furigana.
+
+Words for each phrase are listed under `words` in the dialogue file. `content/words.json` picks the JMdict entry and sense for each one by hand, because the same spelling can be many words. After adding a word, and about once a month once the game is online, run `npm run glossary`; the licence requires the data to be kept up to date.
+
+Voices are set in `content/voices.json`; terms and credit are in `content/voice/README.md`.
 
 ### Phase 3: the look
 - One art test scene before anything else

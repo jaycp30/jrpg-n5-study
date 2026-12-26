@@ -28,3 +28,9 @@ Ticked when I can explain the item myself, not when it is built.
 - [ ] How the reading check finds a misread kanji, and what it still cannot tell me
 - [ ] Why the file name contains a hash of the text and the voice
 - [ ] Why the audio has its own terms, separate from the code's licence
+
+## Phase 2: dictation and meanings
+
+- [ ] Why the dictation marks a missing character with a blank instead of showing it
+- [ ] Why a word's dictionary entry and sense are picked by hand
+- [ ] Why the glossary has a different licence from the code, and what that licence asks for

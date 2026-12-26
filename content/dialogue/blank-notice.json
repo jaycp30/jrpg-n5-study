@@ -2,46 +2,56 @@
   "lines": [
     {
       "text": "[1:{店|みせ}の まえに]、[2:おんなの {人|ひと}が] [3:いる]。",
+      "words": ["店 の まえ に", "おんな の 人 が", "いる"],
       "english": "[3:There is] [2:a woman] [1:in front of the shop]."
     },
     {
       "text": "[1:{紙|かみ}を] [2:もって]、[3:じっと] [4:{見|み}て いる]。",
+      "words": ["紙 を", "もつ て#2", "じっと", "見る て 〜いる"],
       "english": "[2:Holding] [1:a sheet of paper], she [4:is looking] at it [3:intently]."
     },
     {
       "speaker": "おんなの ひと",
       "text": "[1:あ]、[2:こんにちは]。[3:これ]、[4:{読|よ}んで ください]。",
+      "words": ["あ", "こんにちは", "これ", "読む て ください"],
       "english": "[1:Oh], [2:hello]. [4:Please read] [3:this]."
     },
     {
       "text": "[1:{私|わたし}は] [2:{紙|かみ}を] [3:{見|み}た]。",
+      "words": ["私 は", "紙 を", "見る た"],
       "english": "[1:I] [3:looked at] [2:the paper]."
     },
     {
       "text": "[1:{何|なに}も] [2:{書|か}いて いない]。",
+      "words": ["何も", "書く て 〜いる#2 ない"],
       "english": "There [2:isn't] [1:anything] [2:written] on it."
     },
     {
       "speaker": "わたし",
       "text": "[1:あの]、[2:{字|じ}が] [3:ありませんよ]。",
+      "words": ["あの", "字 が", "ある ます ん よ"],
       "english": "[1:Um], [3:there isn't any] [2:writing]."
     },
     {
       "speaker": "おんなの ひと",
       "text": "[1:え？] [2:{昨日|きのう}]、[3:{書|か}きましたよ]。",
+      "words": ["え", "昨日", "書く ます た よ"],
       "english": "[1:Huh?] I [3:wrote] it [2:yesterday]."
     },
     {
       "text": "[1:{女|おんな}の{人|ひと}は]、[2:{紙|かみ}の うらを] [3:{見|み}た]。",
+      "words": ["女 の 人 は", "紙 の うら を", "見る た"],
       "english": "[1:The woman] [3:looked at] [2:the back of the paper]."
     },
     {
       "speaker": "おんなの ひと",
       "text": "[1:あ]、[2:こっちです]。[3:{大|おお}きく] [4:{書|か}きました]。",
+      "words": ["あ", "こっち です", "大きい", "書く ます た"],
       "english": "[1:Oh], [2:it's this side]. I [4:wrote] it [3:big]."
     },
     {
       "text": "[1:{一言|ひとこと}]、「[2:{読|よ}まないで ください]」[3:と {書|か}いて あった]。",
+      "words": ["一言", "読む ないで ください", "と 書く て 〜ある た"],
       "english": "[1:Just one phrase] [3:was written]: “[2:Please don't read] this.”"
     }
   ]
