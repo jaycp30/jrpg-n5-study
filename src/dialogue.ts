@@ -1,5 +1,5 @@
 import { checkDictation } from './dictation.ts'
-import { renderPhrases } from './phrases.ts'
+import { renderPhrases, toPlainText } from './phrases.ts'
 import { MeaningPanel } from './meaning.ts'
 import type { VoicePlayer } from './voice.ts'
 
@@ -16,6 +16,12 @@ export interface Conversation {
   lines: Line[]
 }
 
+interface DialogueEvents {
+  /** Runs when a line becomes visible, with its plain text. */
+  onRead: (text: string) => void
+  onClose: () => void
+}
+
 export class DialogueBox {
   readonly #root: HTMLElement
   readonly #speaker: HTMLElement
@@ -27,7 +33,7 @@ export class DialogueBox {
   readonly #result: HTMLElement
   readonly #meaning: MeaningPanel
   readonly #player: VoicePlayer
-  readonly #onClose: () => void
+  readonly #events: DialogueEvents
   #lines: Line[] = []
   #voices: string[] = []
   #index = 0
@@ -35,7 +41,7 @@ export class DialogueBox {
   #listenFirst = false
   #dictation = false
 
-  constructor(root: HTMLElement, player: VoicePlayer, onClose: () => void) {
+  constructor(root: HTMLElement, player: VoicePlayer, events: DialogueEvents) {
     this.#root = root
     this.#speaker = find(root, '.speaker')
     this.#text = find(root, '.text')
@@ -46,7 +52,7 @@ export class DialogueBox {
     this.#result = find(root, '.result')
     this.#meaning = new MeaningPanel(find(root, '.meaning'), this.#text, (id) => this.#line.words[id - 1]!)
     this.#player = player
-    this.#onClose = onClose
+    this.#events = events
 
     root.addEventListener('click', (event) => {
       const onOtherControl = event.target instanceof Element && event.target.closest('.audio, .answer, .meaning, [role=button]')
@@ -106,7 +112,7 @@ export class DialogueBox {
     }
     this.#player.stop()
     this.#root.hidden = true
-    this.#onClose()
+    this.#events.onClose()
   }
 
   get #line(): Line {
@@ -122,6 +128,7 @@ export class DialogueBox {
   #revealText(): void {
     this.#root.classList.remove('text-hidden', 'typing')
     this.#labelNext()
+    this.#events.onRead(toPlainText(this.#line.text))
   }
 
   #labelNext(): void {
@@ -165,6 +172,7 @@ export class DialogueBox {
     this.#english.replaceChildren(renderPhrases(line.english))
     this.#count.textContent = `${this.#index + 1} / ${this.#lines.length}`
     this.#labelNext()
+    if (!this.#isTextHidden) this.#events.onRead(toPlainText(line.text))
     if (this.#sound) this.#playLine()
     if (typing) this.#answer.focus()
     else this.#next.focus()

@@ -12,27 +12,37 @@
     <div class="switches">
       <label>
         <input id="furigana" type="checkbox" />
-        ふりがな
+        <span>ふりがな<small lang="en">furigana</small></span>
       </label>
       <label>
         <input id="english" type="checkbox" />
-        えいご
+        <span>えいご<small lang="en">English</small></span>
       </label>
       <label>
         <input id="sound" type="checkbox" />
-        おと
+        <span>おと<small lang="en">sound</small></span>
       </label>
       <label>
         <input id="listen-first" type="checkbox" />
-        ききとり
+        <span>ききとり<small lang="en">listen first</small></span>
       </label>
       <label>
         <input id="dictation" type="checkbox" />
-        かきとり
+        <span>かきとり<small lang="en">dictation</small></span>
       </label>
     </div>
 
-    <button id="talk" type="button">はなす</button>
+    <p class="progress" title="Share of the novel's kanji you have met in the game">
+      しょうせつの<br />かんじ
+      <strong id="kanji-met"></strong>
+    </p>
+
+    <nav id="places" aria-label="はなす ひと">
+      <button data-person="blank-notice" type="button">おんなの ひと</button>
+      <button data-person="stationery" type="button">ぶんぼうぐ</button>
+      <button data-person="sweets" type="button">おかし</button>
+      <button data-person="cafe" type="button">カフェ</button>
+    </nav>
 
     <section id="dialogue" aria-label="かいわ" hidden>
       <aside class="meaning" aria-live="polite" hidden>

@@ -174,6 +174,309 @@
     },
     "と": {
       "meaning": "used for quoting (thoughts, speech, etc.)"
+    },
+    "ペン": {
+      "meaning": "pen"
+    },
+    "に#2": {
+      "meaning": "to; for; in order to",
+      "note": "indicates purpose"
+    },
+    "ぶんぼうぐ": {
+      "meaning": "stationery"
+    },
+    "に#3": {
+      "meaning": "to; toward; into",
+      "note": "indicates direction"
+    },
+    "くる": {
+      "meaning": "to come (spatially or temporally); to approach; to arrive"
+    },
+    "いらっしゃい": {
+      "meaning": "welcome"
+    },
+    "何": {
+      "reading": "なに",
+      "meaning": "what"
+    },
+    "んです": {
+      "meaning": "the expectation is that ...; the reason is that ...; the fact is that ...",
+      "note": "の and ん add emphasis"
+    },
+    "か": {
+      "meaning": "indicates a question",
+      "note": "at sentence end"
+    },
+    "まだ": {
+      "meaning": "(not) yet",
+      "note": "with verb in the negative"
+    },
+    "分かる": {
+      "reading": "わかる",
+      "meaning": "to understand; to comprehend; to grasp"
+    },
+    "少し": {
+      "reading": "すこし",
+      "meaning": "a little; a bit; a small amount"
+    },
+    "わらう": {
+      "meaning": "to smile"
+    },
+    "何か": {
+      "reading": "なにか",
+      "meaning": "something; some; any"
+    },
+    "出す": {
+      "reading": "だす",
+      "meaning": "to take out; to get out"
+    },
+    "じゃあ": {
+      "meaning": "then; well; so"
+    },
+    "持っていく": {
+      "reading": "もっていく",
+      "meaning": "to take (something) along; to bring with one; to carry (something) away"
+    },
+    "手": {
+      "reading": "て",
+      "meaning": "hand; arm",
+      "note": "occ. pronounced た when a prefix"
+    },
+    "中": {
+      "reading": "なか",
+      "meaning": "inside; interior"
+    },
+    "じゃない": {
+      "meaning": "is not; am not; are not",
+      "note": "from ではない"
+    },
+    "一本": {
+      "reading": "いっぽん",
+      "meaning": "one long cylindrical thing; one film, TV show, etc.; one goal, home run, etc."
+    },
+    "ほしい": {
+      "meaning": "wanting (to have); desiring; wishing for"
+    },
+    "消しゴム": {
+      "reading": "けしゴム",
+      "meaning": "eraser; rubber"
+    },
+    "も": {
+      "meaning": "too; also; in addition"
+    },
+    "いる#2": {
+      "meaning": "to be needed; to be necessary; to be required"
+    },
+    "いい": {
+      "meaning": "good; excellent; fine",
+      "note": "also written 良い, 好い and 善い"
+    },
+    "だ": {
+      "meaning": "be; is",
+      "note": "plain copula"
+    },
+    "思う": {
+      "reading": "おもう",
+      "meaning": "to think; to consider; to believe",
+      "note": "想う has connotations of heart-felt"
+    },
+    "ドア": {
+      "meaning": "door"
+    },
+    "上": {
+      "reading": "うえ",
+      "meaning": "above; over; up"
+    },
+    "えんぴつ": {
+      "meaning": "(wooden) pencil"
+    },
+    "で": {
+      "meaning": "by; with",
+      "note": "indicates means of action"
+    },
+    "消す": {
+      "reading": "けす",
+      "meaning": "to erase; to rub out; to rub off"
+    },
+    "おかし": {
+      "meaning": "confections; sweets; candy"
+    },
+    "小さな": {
+      "reading": "ちいさな",
+      "meaning": "small; little; tiny"
+    },
+    "ケーキ": {
+      "meaning": "cake"
+    },
+    "この": {
+      "meaning": "this",
+      "note": "something or someone close to the speaker (including the speaker), or ideas expressed by the speaker"
+    },
+    "名前": {
+      "reading": "なまえ",
+      "meaning": "name"
+    },
+    "なん": {
+      "meaning": "what"
+    },
+    "って": {
+      "meaning": "you said; he said; she said",
+      "note": "casual quoting particle"
+    },
+    "いう": {
+      "meaning": "to name; to call"
+    },
+    "作る": {
+      "reading": "つくる",
+      "meaning": "to make; to produce; to manufacture",
+      "note": "造る usu. for large-scale building, manufacturing, etc.; 創る usu. for creating"
+    },
+    "いいえ": {
+      "meaning": "no"
+    },
+    "今日": {
+      "reading": "きょう",
+      "meaning": "today; this day"
+    },
+    "もういちど": {
+      "meaning": "once more; again"
+    },
+    "聞く": {
+      "reading": "きく",
+      "meaning": "to ask; to enquire; to query",
+      "note": "聴く is used in legal and official contexts"
+    },
+    "明日": {
+      "reading": "あした",
+      "meaning": "tomorrow"
+    },
+    "同じ": {
+      "reading": "おなじ",
+      "meaning": "same; identical; equal"
+    },
+    "最後": {
+      "reading": "さいご",
+      "meaning": "end; conclusion"
+    },
+    "ケース": {
+      "meaning": "case (container)"
+    },
+    "うえ": {
+      "meaning": "surface; on (top of)"
+    },
+    "カード": {
+      "meaning": "card (information, filing, etc.)"
+    },
+    "こと": {
+      "meaning": "thing; matter"
+    },
+    "カフェ": {
+      "meaning": "café; cafe; coffeehouse"
+    },
+    "テーブル": {
+      "meaning": "table; stand"
+    },
+    "コーヒー": {
+      "meaning": "coffee"
+    },
+    "一つ": {
+      "reading": "ひとつ",
+      "meaning": "one"
+    },
+    "置く": {
+      "reading": "おく",
+      "meaning": "to put; to place"
+    },
+    "だれ": {
+      "meaning": "who",
+      "note": "だあれ is emphatic or inquisitive"
+    },
+    "かな": {
+      "meaning": "I wonder",
+      "note": "at sentence end"
+    },
+    "まわり": {
+      "meaning": "surroundings; neighbourhood; neighborhood"
+    },
+    "もうすぐ": {
+      "meaning": "soon; shortly; before long"
+    },
+    "来る": {
+      "reading": "くる",
+      "meaning": "to come (spatially or temporally); to approach; to arrive"
+    },
+    "何時": {
+      "reading": "なんじ",
+      "meaning": "what time; which hour"
+    },
+    "知る": {
+      "reading": "しる",
+      "meaning": "to know; to be aware (of); to be conscious (of)"
+    },
+    "きのう": {
+      "meaning": "yesterday"
+    },
+    "言う": {
+      "reading": "いう",
+      "meaning": "to say; to utter; to declare"
+    },
+    "ながい": {
+      "meaning": "long (time); protracted; prolonged"
+    },
+    "時間": {
+      "reading": "じかん",
+      "meaning": "time"
+    },
+    "ふたり": {
+      "meaning": "two persons; two people; pair"
+    },
+    "話す": {
+      "reading": "はなす",
+      "meaning": "to talk; to speak; to converse"
+    },
+    "開く": {
+      "reading": "ひらく",
+      "meaning": "to open; to undo; to unseal"
+    },
+    "入る": {
+      "reading": "はいる",
+      "meaning": "to enter; to come in; to go in"
+    },
+    "おそい": {
+      "meaning": "late",
+      "note": "occ. written as 晩い"
+    },
+    "なる": {
+      "meaning": "to become; to get; to grow"
+    },
+    "返事": {
+      "reading": "へんじ",
+      "meaning": "reply; answer; response"
+    },
+    "もってくる": {
+      "meaning": "to bring (something); to take along; to fetch"
+    },
+    "あの#2": {
+      "meaning": "that; those; the",
+      "note": "someone or something distant from both speaker and listener, or situation unfamiliar to both speaker and listener"
+    },
+    "もう一度": {
+      "reading": "もういちど",
+      "meaning": "once more; again"
+    },
+    "見せる": {
+      "reading": "みせる",
+      "meaning": "to show; to display"
+    },
+    "〜くれる": {
+      "meaning": "to do for one; to take the trouble to do",
+      "note": "after the -te form of a verb"
+    },
+    "もう": {
+      "meaning": "already; yet; by now"
+    },
+    "てもいい": {
+      "meaning": "indicates permission"
     }
   }
 }

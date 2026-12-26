@@ -24,6 +24,13 @@ describe('checkDictation', () => {
     expect(checkDictation('昨日', '[1:{日|ひ}と] [2:{昨日|きのう}]').pieces.at(-1)).toEqual({ kind: 'match', text: 'う' })
   })
 
+  it('accepts hiragana for katakana, and ignores quotation marks', () => {
+    const line = '[1:これは] [2:『{昨日|きのう}』って いう] [3:ケーキです]。'
+    expect(checkDictation('これはきのうっていうけーきです', line).correct).toBe(true)
+    expect(checkDictation('これは「昨日」っていうケーキです。', line).correct).toBe(true)
+    expect(shown('これはきのうっていうけきです', line)).toBe('これはきのうっていうけ＿きです')
+  })
+
   it('treats small and full-size kana as different', () => {
     expect(checkDictation('もつて', '[1:もって]').correct).toBe(false)
   })

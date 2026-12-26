@@ -1,26 +1,38 @@
 import '@fontsource/klee-one/400.css'
 import '@fontsource/klee-one/600.css'
 import './style.css'
-import conversation from '../content/dialogue/blank-notice.json'
+import blankNotice from '../content/dialogue/blank-notice.json'
+import cafe from '../content/dialogue/cafe.json'
+import stationery from '../content/dialogue/stationery.json'
+import sweets from '../content/dialogue/sweets.json'
 import voices from '../content/voices.json'
-import { DialogueBox, find } from './dialogue.ts'
-import { StreetScene } from './scene.ts'
+import { DialogueBox, find, type Conversation } from './dialogue.ts'
+import { KanjiProgress } from './progress.ts'
+import { TownScene } from './scene.ts'
 import { VoicePlayer, voicesFor } from './voice.ts'
 
-const talkButton = find<HTMLButtonElement>(document, '#talk')
+const conversations: Record<string, Conversation> = { 'blank-notice': blankNotice, stationery, sweets, cafe }
 
-const dialogue = new DialogueBox(find(document, '#dialogue'), new VoicePlayer(), () => {
-  talkButton.hidden = false
-  scene.setMarkerVisible(true)
-  talkButton.focus()
+const places = find(document, '#places')
+const progress = new KanjiProgress(find(document, '#kanji-met'))
+let talkingTo = ''
+
+const dialogue = new DialogueBox(find(document, '#dialogue'), new VoicePlayer(), {
+  onRead: (text) => progress.add(text),
+  onClose: () => {
+    places.hidden = false
+    scene.focus()
+    find(places, `[data-person="${talkingTo}"]`).focus()
+  },
 })
-const scene = new StreetScene(find<HTMLCanvasElement>(document, '#scene'), startTalking)
+const scene = new TownScene(find<HTMLCanvasElement>(document, '#scene'), startTalking)
 
-function startTalking(): void {
+function startTalking(person: string): void {
   if (dialogue.isOpen) return
-  talkButton.hidden = true
-  scene.setMarkerVisible(false)
-  dialogue.open(conversation, voicesFor('blank-notice'))
+  talkingTo = person
+  places.hidden = true
+  scene.focus(person)
+  dialogue.open(conversations[person]!, voicesFor(person))
 }
 
 /** Sets a class on the body for the styles, and remembers the choice. */
@@ -39,7 +51,9 @@ function setUpSwitch(id: string, onByDefault: boolean, onChange?: (on: boolean) 
   })
 }
 
-talkButton.addEventListener('click', startTalking)
+for (const button of places.querySelectorAll<HTMLButtonElement>('[data-person]')) {
+  button.addEventListener('click', () => startTalking(button.dataset.person!))
+}
 
 setUpSwitch('furigana', true)
 setUpSwitch('english', false)
@@ -57,10 +71,9 @@ const handlesEnter = (target: EventTarget | null) =>
   target instanceof HTMLButtonElement || (target instanceof HTMLInputElement && target.type === 'text')
 
 // Buttons and the dictation box handle Enter themselves. preventDefault stops the same key press from
-// also clicking the button that receives focus when the dialogue opens.
+// also clicking the button that receives focus when the line changes.
 document.addEventListener('keydown', (event) => {
-  if (event.key !== 'Enter' || event.repeat || handlesEnter(event.target)) return
+  if (event.key !== 'Enter' || event.repeat || !dialogue.isOpen || handlesEnter(event.target)) return
   event.preventDefault()
-  if (dialogue.isOpen) dialogue.advance()
-  else startTalking()
+  dialogue.advance()
 })

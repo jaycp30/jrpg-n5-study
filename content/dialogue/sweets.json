@@ -1,0 +1,60 @@
+{
+  "lines": [
+    {
+      "text": "[1:おかしの {店|みせ}に]、[2:{小|ちい}さな ケーキが] [3:あった]。",
+      "words": ["おかし の 店 に", "小さな ケーキ が", "ある た"],
+      "english": "[3:There was] [2:a small cake] [1:in a sweets shop]."
+    },
+    {
+      "speaker": "わたし",
+      "text": "[1:この ケーキの] [2:{名前|なまえ}は] [3:なんですか]。",
+      "words": ["この ケーキ の", "名前 は", "なん です か"],
+      "english": "[3:What is] [2:the name] [1:of this cake]?"
+    },
+    {
+      "speaker": "モモ",
+      "text": "[1:これは] [2:『{昨日|きのう}』って いう] [3:ケーキです]。",
+      "words": ["これ は", "昨日 って いう", "ケーキ です"],
+      "english": "[1:This] [3:is a cake] [2:called “Yesterday”]."
+    },
+    {
+      "speaker": "わたし",
+      "text": "[1:{昨日|きのう}] [2:{作|つく}ったんですか]。",
+      "words": ["昨日", "作る た んです か"],
+      "english": "[2:Did you make it] [1:yesterday]?"
+    },
+    {
+      "speaker": "モモ",
+      "text": "[1:いいえ]、[2:{今日|きょう}] [3:{作|つく}りました]。",
+      "words": ["いいえ", "今日", "作る ます た"],
+      "english": "[1:No], I [3:made] it [2:today]."
+    },
+    {
+      "text": "[1:ケーキを] [2:もう いちど] [3:{見|み}て]、[4:{聞|き}いた]。",
+      "words": ["ケーキ を", "もういちど", "見る て#2", "聞く た"],
+      "english": "I [3:looked at] [1:the cake] [2:once more], and [4:asked]."
+    },
+    {
+      "speaker": "わたし",
+      "text": "[1:じゃあ]、[2:{明日|あした}の ケーキも] [3:{同|おな}じ {名前|なまえ}ですか]。",
+      "words": ["じゃあ", "明日 の ケーキ も", "同じ 名前 です か"],
+      "english": "[1:Then] does [2:tomorrow's cake] have [3:the same name] too?"
+    },
+    {
+      "speaker": "モモ",
+      "text": "[1:いいえ]。[2:{明日|あした}のは] [3:『{今日|きょう}』って いうんです]。",
+      "words": ["いいえ", "明日 の は", "今日 って いう んです"],
+      "english": "[1:No]. [2:Tomorrow's] [3:is called “Today”]."
+    },
+    {
+      "text": "[1:{最後|さいご}に]、[2:ケースの うえの] [3:カードを] [4:{見|み}た]。",
+      "words": ["最後 に", "ケース の うえ の", "カード を", "見る た"],
+      "english": "[1:Finally], I [4:looked at] [3:the card] [2:on top of the case]."
+    },
+    {
+      "text": "「[1:{名前|なまえ}の ことは] [2:{聞|き}かないで ください]」[3:と {書|か}いて あった]。",
+      "words": ["名前 の こと は", "聞く ないで ください", "と 書く て 〜ある た"],
+      "english": "“[2:Please don't ask] [1:about the names],” [3:it said]."
+    }
+  ]
+}

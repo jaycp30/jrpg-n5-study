@@ -34,3 +34,10 @@ Ticked when I can explain the item myself, not when it is built.
 - [ ] Why the dictation marks a missing character with a blank instead of showing it
 - [ ] Why a word's dictionary entry and sense are picked by hand
 - [ ] Why the glossary has a different licence from the code, and what that licence asks for
+
+## Phase 2: three shops and progress
+
+- [ ] What "45% of the novel's kanji use" means, and why it is not 45% of its kanji
+- [ ] Why the reading check stopped on 話した although the audio was right, and how katakana settles it
+- [ ] Why the browser gets `novel-kanji.json` and not the word list with character names
+- [ ] Why each figure has an invisible box around it

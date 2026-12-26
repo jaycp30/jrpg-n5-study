@@ -51,16 +51,15 @@ Done when: I can click the NPC and read a ten-line conversation at `127.0.0.1`.
 Run it: `docker compose up --build --wait -d`, then open <http://127.0.0.1:8080>. Stop it with `docker compose down`. While editing, `npm run dev` serves on <http://127.0.0.1:5173>. Checks: `npm test` and `npm run build`.
 
 ### Phase 2: content and listening
-- Three shops (café, sweets, stationery), one NPC each
-- Lines aimed at the novel's most common kanji and its casual patterns (って, んだ/んです, かな, じゃない)
-- Novel-style narration in plain form
-- "Percent of the novel's kanji met" progress
+- Done 2026-12-26: a square with three shops, one NPC each. Stationery (テツ, んです), sweets (モモ, って), café (ハル, ても いい and かな). Narration is in plain form
+- Patterns were chosen by counting them in the novel: んです 91, ても いい 42, じゃない 14, って 12, かな 8
+- Done 2026-12-26: "percent of the novel's kanji met" counter. The four conversations reach 45% of its kanji use, without character names
 - Done 2026-12-26: VOICEVOX audio per line, listen-first mode, replay, slow playback
 - Done 2026-12-26: dictation, checked against the script. Kanji from the line count the same as their reading
 - Done 2026-12-26: click a phrase for the meaning of each word in it, from JMdict (CC BY-SA 4.0)
 - Approved 2026-12-26: downloading the VOICEVOX image (about 2 GB) and a dictionary once its licence is checked
 
-After editing a line, run `npm run voices` (needs Docker and `ffmpeg`). It makes only the missing audio and stops if VOICEVOX reads a kanji differently from the furigana.
+After editing a line, run `npm run voices` (needs Docker and `ffmpeg`). It makes only the missing audio and stops if VOICEVOX reads a kanji differently from the furigana. If `novel-words.csv` changes, run `npm run kanji`.
 
 Words for each phrase are listed under `words` in the dialogue file. `content/words.json` picks the JMdict entry and sense for each one by hand, because the same spelling can be many words. After adding a word, and about once a month once the game is online, run `npm run glossary`; the licence requires the data to be kept up to date.
 

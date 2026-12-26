@@ -1,5 +1,8 @@
 {
   "narration": { "character": "四国めたん", "style": "ノーマル" },
   "わたし": { "character": "四国めたん", "style": "ノーマル" },
-  "おんなの ひと": { "character": "九州そら", "style": "ノーマル" }
+  "おんなの ひと": { "character": "九州そら", "style": "ノーマル" },
+  "テツ": { "character": "ちび式じい", "style": "ノーマル" },
+  "モモ": { "character": "ずんだもん", "style": "ノーマル", "volume": 1.7 },
+  "ハル": { "character": "中部つるぎ", "style": "ノーマル" }
 }

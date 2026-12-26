@@ -11,6 +11,7 @@ import type { Conversation } from '../src/dialogue.ts'
 import { voiceJob, type VoiceJob } from './voice-files.ts'
 
 interface AudioQuery {
+  volumeScale: number
   accent_phrases: { moras: { text: string }[] }[]
 }
 
@@ -57,15 +58,15 @@ const reading = (audioQuery: AudioQuery) =>
 async function makeAudio(job: VoiceJob, output: string, speaker: number): Promise<void> {
   const audioQuery = await query(job.text, speaker)
   const spoken = reading(audioQuery)
-  const expected = reading(await query(job.kana, speaker))
-  if (spoken !== expected) {
-    throw new Error(`Wrong reading for "${job.text}"\n  spoken:   ${spoken}\n  furigana: ${expected}`)
+  const expected = [reading(await query(job.kana, speaker)), reading(await query(job.katakana, speaker))]
+  if (!expected.includes(spoken)) {
+    throw new Error(`Wrong reading for "${job.text}"\n  spoken:   ${spoken}\n  furigana: ${expected.join(' or ')}`)
   }
 
   const wav = await call(`/synthesis?speaker=${speaker}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(audioQuery),
+    body: JSON.stringify({ ...audioQuery, volumeScale: job.volume ?? audioQuery.volumeScale }),
   })
   execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', 'pipe:0', '-ac', '1', '-b:a', '64k', output], {
     input: Buffer.from(await wav.arrayBuffer()),

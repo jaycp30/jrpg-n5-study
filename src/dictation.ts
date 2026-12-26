@@ -14,11 +14,19 @@ export interface Result {
 
 const normalise = (text: string) => text.normalize('NFKC').replace(/[\s\p{P}\p{S}]/gu, '')
 
-/** Compares what was typed with the line. Kanji from the line count the same as their reading. */
+const toHiragana = (text: string) =>
+  text.replace(/[ァ-ヶ]/g, (kana) => String.fromCharCode(kana.charCodeAt(0) - 0x60))
+
+const sameSound = (a: string, b: string) => toHiragana(a) === toHiragana(b)
+
+/**
+ * Compares what was typed with the line. Kanji from the line count the same as their reading,
+ * and hiragana the same as katakana, because they sound the same.
+ */
 export function checkDictation(answer: string, markup: string): Result {
   const typed = [...normalise(replaceKanji(answer, markup))]
   const script = [...normalise(toKana(markup))]
-  return { correct: typed.join('') === script.join(''), pieces: align(typed, script) }
+  return { correct: sameSound(typed.join(''), script.join('')), pieces: align(typed, script) }
 }
 
 function replaceKanji(answer: string, markup: string): string {
@@ -34,7 +42,7 @@ function align(typed: string[], script: string[]): Piece[] {
   const common = Array.from({ length: typed.length + 1 }, () => new Array<number>(script.length + 1).fill(0))
   for (let i = typed.length - 1; i >= 0; i -= 1) {
     for (let j = script.length - 1; j >= 0; j -= 1) {
-      common[i]![j] = typed[i] === script[j]
+      common[i]![j] = sameSound(typed[i]!, script[j]!)
         ? common[i + 1]![j + 1]! + 1
         : Math.max(common[i + 1]![j]!, common[i]![j + 1]!)
     }
@@ -44,7 +52,7 @@ function align(typed: string[], script: string[]): Piece[] {
   let i = 0
   let j = 0
   while (i < typed.length || j < script.length) {
-    if (i < typed.length && j < script.length && typed[i] === script[j]) {
+    if (i < typed.length && j < script.length && sameSound(typed[i]!, script[j]!)) {
       pieces.push({ kind: 'match', text: typed[i]! })
       i += 1
       j += 1
