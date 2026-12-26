@@ -494,6 +494,51 @@
     "すみません": {
       "meaning": "excuse me; pardon me; I'm sorry",
       "note": "used to apologize or get someone's attention"
+    },
+    "読める": {
+      "reading": "よめる",
+      "meaning": "to be able to read; to be legible; to be decipherable"
+    },
+    "何と": {
+      "reading": "なんと",
+      "meaning": "what; how"
+    },
+    "みんな": {
+      "meaning": "everyone; everybody; all",
+      "note": "みんな is less formal and more emphatic"
+    },
+    "そう": {
+      "meaning": "in that way; thus; such",
+      "note": "concerning the actions of the listener or concerning the ideas expressed or understood by the listener; with a neg. sentence, implies that something isn't as much as one might think"
+    },
+    "手紙": {
+      "reading": "てがみ",
+      "meaning": "letter; note"
+    },
+    "よく": {
+      "meaning": "frequently; often"
+    },
+    "さん": {
+      "meaning": "Mr; Mrs; Miss",
+      "note": "after a person's name (or position, etc.)"
+    },
+    "ずっと": {
+      "meaning": "continuously; the whole time; all the way",
+      "note": "ずーっと is emphatic"
+    },
+    "待つ": {
+      "reading": "まつ",
+      "meaning": "to wait"
+    },
+    "ゆっくり": {
+      "meaning": "slowly; unhurriedly; without haste"
+    },
+    "それ": {
+      "meaning": "that; it",
+      "note": "indicating an item or person near the listener, the action of the listener, or something on their mind"
+    },
+    "ここ": {
+      "meaning": "here; this place"
     }
   }
 }

@@ -27,16 +27,57 @@
       "english": "There [2:isn't] [1:anything] [2:written] on it."
     },
     {
-      "speaker": "わたし",
-      "text": "[1:あの]、[2:{字|じ}が] [3:ありませんよ]。",
-      "words": ["あの", "字 が", "ある ます ん よ"],
-      "english": "[1:Um], [3:there isn't any] [2:writing]."
-    },
-    {
-      "speaker": "おんなの ひと",
-      "text": "[1:え？] [2:{昨日|きのう}]、[3:{書|か}きましたよ]。",
-      "words": ["え", "昨日", "書く ます た よ"],
-      "english": "[1:Huh?] I [3:wrote] it [2:yesterday]."
+      "replies": [
+        {
+          "lines": [
+            {
+              "speaker": "わたし",
+              "text": "[1:あの]、[2:{字|じ}が] [3:ありませんよ]。",
+              "words": ["あの", "字 が", "ある ます ん よ"],
+              "english": "[1:Um], [3:there isn't any] [2:writing]."
+            },
+            {
+              "speaker": "おんなの ひと",
+              "text": "[1:え？] [2:{昨日|きのう}]、[3:{書|か}きましたよ]。",
+              "words": ["え", "昨日", "書く ます た よ"],
+              "english": "[1:Huh?] I [3:wrote it] [2:yesterday]."
+            }
+          ]
+        },
+        {
+          "lines": [
+            {
+              "speaker": "わたし",
+              "text": "[1:すみません]、[2:{読|よ}めません]。",
+              "words": ["すみません", "読める ます ん"],
+              "english": "[1:Sorry], I [2:can't read it]."
+            },
+            {
+              "speaker": "おんなの ひと",
+              "text": "[1:え？] [2:{字|じ}は] [3:{大|おお}きいですよ]。",
+              "words": ["え", "字 は", "大きい です よ"],
+              "english": "[1:Huh?] [2:The writing] [3:is big]."
+            }
+          ]
+        },
+        {
+          "again": true,
+          "lines": [
+            {
+              "speaker": "わたし",
+              "text": "[1:はい]、[2:{読|よ}みました]。",
+              "words": ["はい", "読む ます た"],
+              "english": "[1:Yes], I [2:read it]."
+            },
+            {
+              "speaker": "おんなの ひと",
+              "text": "[1:もう] [2:{読|よ}んだんですか]。[3:{何|なん}と] [4:{書|か}いて ありましたか]。",
+              "words": ["もう", "読む た んです か", "何と", "書く て 〜ある ます た か"],
+              "english": "[2:Did you read it] [1:already]? [3:What] [4:did it say]?"
+            }
+          ]
+        }
+      ]
     },
     {
       "text": "[1:{女|おんな}の{人|ひと}は]、[2:{紙|かみ}の うらを] [3:{見|み}た]。",

@@ -12,10 +12,57 @@
       "english": "[1:Welcome]. [2:What] [3:are you going to write]?"
     },
     {
-      "speaker": "わたし",
-      "text": "[1:まだ] [2:{分|わ}からないんです]。",
-      "words": ["まだ", "分かる ない んです"],
-      "english": "I [2:don't know] [1:yet]."
+      "replies": [
+        {
+          "lines": [
+            {
+              "speaker": "わたし",
+              "text": "[1:まだ] [2:{分|わ}からないんです]。",
+              "words": ["まだ", "分かる ない んです"],
+              "english": "I [2:don't know] [1:yet]."
+            },
+            {
+              "speaker": "テツ",
+              "text": "[1:いいんですよ]。[2:みんな] [3:そうです]。",
+              "words": ["いい んです よ", "みんな", "そう です"],
+              "english": "[1:That's all right]. [2:Everyone] [3:is like that]."
+            }
+          ]
+        },
+        {
+          "lines": [
+            {
+              "speaker": "わたし",
+              "text": "[1:{手紙|てがみ}を] [2:{書|か}くんです]。",
+              "words": ["手紙 を", "書く んです"],
+              "english": "I'm going to [2:write] [1:a letter]."
+            },
+            {
+              "speaker": "テツ",
+              "text": "[1:いいですね]。[2:{私|わたし}も] [3:きのう] [4:{書|か}きました]。",
+              "words": ["いい です ね", "私 も", "きのう", "書く ます た"],
+              "english": "[1:How nice]. [2:I] [4:wrote one] [3:yesterday] [2:too]."
+            }
+          ]
+        },
+        {
+          "again": true,
+          "lines": [
+            {
+              "speaker": "わたし",
+              "text": "[1:ペンで] [2:{書|か}きます]。",
+              "words": ["ペン で", "書く ます"],
+              "english": "I [2:write] [1:with a pen]."
+            },
+            {
+              "speaker": "テツ",
+              "text": "[1:『ペンで』ですね]。[2:でも]、[3:『{何|なに}を』] [4:{書|か}くんですか]。",
+              "words": ["ペン で です ね", "でも", "何 を", "書く んです か"],
+              "english": "[1:“With a pen”, I see]. [2:But] [3:“what”] [4:will you write]?"
+            }
+          ]
+        }
+      ]
     },
     {
       "text": "[1:テツは] [2:{少|すこ}し] [3:わらって]、[4:{何|なに}かを {出|だ}した]。",
@@ -34,16 +81,57 @@
       "english": "I [2:looked] [1:in my hand]. [3:It wasn't a pen]."
     },
     {
-      "speaker": "わたし",
-      "text": "[1:あの]、[2:ペンが] [3:{一本|いっぽん}] [4:ほしいんです]。",
-      "words": ["あの", "ペン が", "一本", "ほしい んです"],
-      "english": "[1:Um], I [4:want] [3:one] [2:pen]."
-    },
-    {
-      "speaker": "テツ",
-      "text": "[1:{書|か}く {人|ひと}は]、[2:{消|け}しゴムも] [3:いるんです]。",
-      "words": ["書く 人 は", "消しゴム も", "いる#2 んです"],
-      "english": "[1:People who write] [3:need] [2:an eraser too]."
+      "replies": [
+        {
+          "lines": [
+            {
+              "speaker": "わたし",
+              "text": "[1:あの]、[2:ペンが] [3:{一本|いっぽん}] [4:ほしいんです]。",
+              "words": ["あの", "ペン が", "一本", "ほしい んです"],
+              "english": "[1:Um], I'd [4:like] [3:one] [2:pen]."
+            },
+            {
+              "speaker": "テツ",
+              "text": "[1:{書|か}く {人|ひと}は]、[2:{消|け}しゴムも] [3:いるんです]。",
+              "words": ["書く 人 は", "消しゴム も", "いる#2 んです"],
+              "english": "[1:People who write] [3:need] [2:an eraser too]."
+            }
+          ]
+        },
+        {
+          "lines": [
+            {
+              "speaker": "わたし",
+              "text": "[1:これは] [2:{消|け}しゴムですね]。",
+              "words": ["これ は", "消しゴム です ね"],
+              "english": "[1:This] [2:is an eraser, isn't it]?"
+            },
+            {
+              "speaker": "テツ",
+              "text": "[1:はい]。[2:{書|か}く {人|ひと}は]、[3:よく] [4:{消|け}すんです]。",
+              "words": ["はい", "書く 人 は", "よく", "消す んです"],
+              "english": "[1:Yes]. [2:People who write] [3:often] [4:erase]."
+            }
+          ]
+        },
+        {
+          "again": true,
+          "lines": [
+            {
+              "speaker": "わたし",
+              "text": "[1:いい] [2:ペンですね]。",
+              "words": ["いい", "ペン です ね"],
+              "english": "[2:That's] [1:a good] [2:pen]."
+            },
+            {
+              "speaker": "テツ",
+              "text": "[1:いいえ]、[2:ペンじゃないですよ]。[3:{消|け}しゴムです]。",
+              "words": ["いいえ", "ペン じゃない です よ", "消しゴム です"],
+              "english": "[1:No], [2:it's not a pen]. [3:It's an eraser]."
+            }
+          ]
+        }
+      ]
     },
     {
       "text": "[1:いい {人|ひと}だと] [2:{思|おも}った]。[3:ドアの {上|うえ}を] [4:{見|み}た]。",

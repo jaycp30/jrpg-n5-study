@@ -281,8 +281,10 @@ body:not(.show-furigana) rt {
 
   .count {
     position: absolute;
-    top: 1rem;
-    right: 1.5rem;
+    top: 0.5rem;
+    right: 1.25rem;
+    font-size: 0.85rem;
+    line-height: 1.2;
   }
 
   .next {

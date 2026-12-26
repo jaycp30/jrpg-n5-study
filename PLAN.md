@@ -71,7 +71,7 @@ Voices are set in `content/voices.json`; terms and credit are in `content/voice/
 
 ### Phase 3b: people who answer back
 Ideas borrowed from the visual novel notes in [Claude Code Game Studios](https://github.com/Donchitos/Claude-Code-Game-Studios); nothing is copied or installed. All of it is scripted, so it works with AI switched off.
-1. Done 2026-12-26 for the sweets shop: choose a reply and the person reacts. A reply marked `"again": true` is a misunderstanding: the person explains and the player chooses once more. The other three conversations still need choices
+1. Done 2026-12-26 for all four conversations: choose a reply and the person reacts. A reply marked `"again": true` is a misunderstanding: the person explains and the player chooses once more.
 2. They remember: something said to モモ comes up later with ハル
 3. A log of lines already read, with the voice and word meanings, for review
 4. Faces that react: a smile or a surprised look
@@ -90,5 +90,6 @@ Each choice needs at least two replies that fit, and every reply starts with a �
 
 ## Open
 
+- On a phone, the switches panel and a long choice together cover the person's face. Folding the switches behind one button would make room
 - Who checks the scripted lines: there is no teacher, so one paid tutor session or a correction community
 - Whether NPCs need walking sprites, or stand still in the first version
