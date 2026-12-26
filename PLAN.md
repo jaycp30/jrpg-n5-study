@@ -90,6 +90,5 @@ Each choice needs at least two replies that fit, and every reply starts with a ã
 
 ## Open
 
-- On a phone, the switches panel and a long choice together cover the person's face. Folding the switches behind one button would make room
 - Who checks the scripted lines: there is no teacher, so one paid tutor session or a correction community
 - Whether NPCs need walking sprites, or stand still in the first version

@@ -28,11 +28,12 @@ interface View {
   minWidth: number
   /** Where the target sits on screen: 0 is the top, 1 is the bottom. */
   fromTop: number
+  fromTopOnPhone: number
 }
 
-const SQUARE: View = { target: new THREE.Vector3(-2.2, 0, -0.7), height: 15, minWidth: 20, fromTop: 0.5 }
+const SQUARE: View = { target: new THREE.Vector3(-2.2, 0, -0.7), height: 15, minWidth: 20, fromTop: 0.5, fromTopOnPhone: 0.5 }
 // Leaves the lower part of the screen free for the dialogue box.
-const CLOSE_UP = { height: 11, minWidth: 8, fromTop: 0.42 }
+const CLOSE_UP = { height: 11, minWidth: 8, fromTop: 0.42, fromTopOnPhone: 0.2 }
 
 interface Person {
   figure: THREE.Group
@@ -101,7 +102,8 @@ export class TownScene {
     const { clientWidth: width, clientHeight: height } = this.#canvas
     if (!width || !height) return
     const aspect = width / height
-    const { target, height: minHeight, minWidth, fromTop } = this.#view
+    const { target, height: minHeight, minWidth } = this.#view
+    const fromTop = aspect < 1 ? this.#view.fromTopOnPhone : this.#view.fromTop
     const viewHeight = Math.max(minHeight, minWidth / aspect)
 
     this.#camera.position.copy(target).add(DIRECTION_TO_CAMERA)
