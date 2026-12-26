@@ -25,6 +25,9 @@ const dialogue = new DialogueBox(find(document, '#dialogue'), new VoicePlayer(),
     find(places, `[data-person="${talkingTo}"]`).focus()
   },
 })
+
+// The shop signs are drawn with this font, so it has to be ready first.
+await document.fonts.load('600 1em "Klee One"', 'カフェぶんぼうぐおかしコーヒーちゃケーキ').catch((error) => console.warn('Sign font missing', error))
 const scene = new TownScene(find<HTMLCanvasElement>(document, '#scene'), startTalking)
 
 function startTalking(person: string): void {

@@ -29,7 +29,7 @@ A small JRPG-style town for practising Japanese by reading, typing and listening
 | AI hosting | Direct model calls from the game's server. AgentCore only if an NPC later needs memory or tools (checked 2026-12-26) |
 | Login | Cognito, before any AI feature is on online |
 | Infrastructure | Terraform. GitHub Actions builds and pushes the image |
-| Look | Ink line and watercolour wash, tactics-RPG diorama, painted scenery |
+| Look | Ink line and watercolour wash, tactics-RPG diorama, drawn by Three.js |
 | Fonts | Klee One for dialogue; Yomogi or Zen Kurenaido for signs; Patrick Hand or Kalam for English |
 
 ## Build order
@@ -66,9 +66,8 @@ Words for each phrase are listed under `words` in the dialogue file. `content/wo
 Voices are set in `content/voices.json`; terms and credit are in `content/voice/README.md`.
 
 ### Phase 3: the look
-- One art test scene before anything else
-- Paper and ink screen effects, dialogue box styling
-- Generated images need a credit estimate and a licence check first
+- Done 2026-12-26: one art test scene (the café), then the whole square, the four people and the dialogue box in ink and watercolour. All of it is code: `src/models.ts` builds the shapes, `src/ink-wash.ts` paints them
+- Checked 2026-12-26: Higgsfield's terms put no limit on publishing its images, and one round of test images is about 16 credits. Not needed for the scenery. Optional later for large face portraits
 
 ### Phase 4: AI
 - `/api` routes: NPC reply, correction, explanation

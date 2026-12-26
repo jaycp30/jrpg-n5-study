@@ -1,7 +1,26 @@
 import * as THREE from 'three'
+import { InkWash } from './ink-wash.ts'
+import {
+  box,
+  makeCafe,
+  makeCrate,
+  makeHaru,
+  makeLampPost,
+  makeMarker,
+  makeMenuBoard,
+  makeMomo,
+  makePlainShop,
+  makePot,
+  makeStationery,
+  makeSweets,
+  makeTable,
+  makeTetsu,
+  makeTree,
+  makeWoman,
+  type Vector,
+} from './models.ts'
 
 const DIRECTION_TO_CAMERA = new THREE.Vector3(12, 11, 14)
-const INK = 0x3a3230
 
 interface View {
   target: THREE.Vector3
@@ -13,9 +32,7 @@ interface View {
 
 const SQUARE: View = { target: new THREE.Vector3(-2.2, 0, -0.7), height: 15, minWidth: 20, fromTop: 0.5 }
 // Leaves the lower part of the screen free for the dialogue box.
-const CLOSE_UP = { height: 11, minWidth: 8, fromTop: 0.3 }
-
-type Vector = [x: number, y: number, z: number]
+const CLOSE_UP = { height: 11, minWidth: 8, fromTop: 0.42 }
 
 interface Person {
   figure: THREE.Group
@@ -23,10 +40,11 @@ interface Person {
   hitArea: THREE.Mesh
 }
 
-/** Placeholder town square. It only redraws when something changes. */
+/** The town square. It only redraws when something changes. */
 export class TownScene {
   readonly #canvas: HTMLCanvasElement
   readonly #renderer: THREE.WebGLRenderer
+  readonly #inkWash: InkWash
   readonly #scene = new THREE.Scene()
   readonly #camera = new THREE.OrthographicCamera()
   readonly #raycaster = new THREE.Raycaster()
@@ -35,18 +53,19 @@ export class TownScene {
 
   constructor(canvas: HTMLCanvasElement, onTalk: (person: string) => void) {
     this.#canvas = canvas
-    this.#renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
+    this.#renderer = new THREE.WebGLRenderer({ canvas })
     this.#renderer.shadowMap.enabled = true
-    this.#scene.background = new THREE.Color(0xf3ead9)
+    this.#renderer.autoClear = false
+    this.#inkWash = new InkWash(this.#renderer)
 
     this.#addLights()
     this.#addGround()
     this.#addShops()
     this.#people = {
-      'blank-notice': this.#addPerson([-0.2, 0.2, -1], { clothes: 0x5f7f94, hair: 0x4a3831, holding: box([0.5, 0.62, 0.03], 0xffffff) }),
-      stationery: this.#addPerson([4.3, 0.2, -1], { clothes: 0x6d6a4c, hair: 0xd8d4cb, holding: box([0.32, 0.2, 0.16], 0xf4f4f0) }),
-      sweets: this.#addPerson([-2.9, 0.2, 1.4], { clothes: 0xd98f8f, hair: 0x8a5a3c, holding: makeCake() }),
-      cafe: this.#addPerson([-2.7, 0.2, 4.2], { clothes: 0x4f6b57, hair: 0x2f2b2e, holding: makeCup() }),
+      'blank-notice': this.#addPerson(makeWoman(), [-0.2, 0.2, -1]),
+      stationery: this.#addPerson(makeTetsu(), [4.3, 0.2, -1]),
+      sweets: this.#addPerson(makeMomo(), [-2.9, 0.2, 1.4]),
+      cafe: this.#addPerson(makeHaru(), [-2.7, 0.2, 4.2]),
     }
 
     canvas.addEventListener('click', (event) => {
@@ -96,154 +115,63 @@ export class TownScene {
     this.#camera.far = 100
     this.#camera.updateProjectionMatrix()
 
-    this.#renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+    const pixelRatio = Math.min(window.devicePixelRatio, 2)
+    this.#renderer.setPixelRatio(pixelRatio)
     this.#renderer.setSize(width, height, false)
-    this.#renderer.render(this.#scene, this.#camera)
+    this.#inkWash.setSize(width, height, pixelRatio, height / viewHeight)
+    this.#inkWash.setCentre(0.5, 1 - fromTop)
+    this.#inkWash.render(this.#scene, this.#camera)
   }
 
   #addLights(): void {
-    const sun = new THREE.DirectionalLight(0xfff1d6, 2.4)
-    sun.position.set(5, 12, 9)
+    // Only light and shade come from here. The colours are in the paint.
+    const sun = new THREE.DirectionalLight(0xffffff, Math.PI * 0.72)
+    sun.position.set(7, 12, 6)
     sun.castShadow = true
     sun.shadow.mapSize.set(2048, 2048)
     sun.shadow.normalBias = 0.03
     Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13 })
-    this.#scene.add(new THREE.HemisphereLight(0xffffff, 0xcbb9a0, 1.6), sun)
+    this.#scene.add(new THREE.HemisphereLight(0xffffff, 0x9a9a9a, Math.PI * 0.4), sun)
   }
 
   #addGround(): void {
     this.#scene.add(
-      box([14.6, 0.4, 14], 0xb9b3a8, [-0.9, -0.4, 0.8]),
-      box([14, 0.2, 13.4], 0xd9cfbc, [-0.9, 0, 0.8]),
-      box([0.16, 3.4, 0.16], 0x5b6660, [1, 0.2, -1.9]),
-      box([0.5, 0.5, 0.5], 0xf6dc9a, [1, 3.6, -1.9]),
+      box([14.3, 0.5, 13.7], 0xa98863, [-0.9, -0.6, 0.8], { pattern: 'grain', scale: 0.4 }),
+      box([14.6, 0.3, 14], 0xdcc8a0, [-0.9, -0.1, 0.8], { pattern: 'stones', scale: 0.55 }),
+      makePot(1, 0xc67f5d, 0x7c9c5d, [0.75, 0.2, -1.75]),
+      makePot(1.2, 0x7f97a0, 0x88a765, [5.55, 0.2, -1.8]),
+      makePot(1, 0xb9715a, 0x97b56f, [-3.8, 0.2, -1.35]),
     )
+    this.#place(makeLampPost(), [1.35, 0.2, -1.75])
+    this.#place(makeTree(), [-5.3, 0.2, -3.9])
+    this.#place(makeTree(), [5.3, 0.2, 6.4], 1.2)
+    this.#place(makeCrate(), [2.6, 0.2, -1.9], 0.2)
   }
 
   #addShops(): void {
-    const plain = makeShop({ wall: 0xead9b8, roof: 0x7d5a4b, awning: 0xc4685a })
-    plain.position.set(-1.4, 0.2, -4)
-
-    const stationery = makeShop({ wall: 0xd5d9d0, roof: 0x55646e, awning: 0xe0b354 })
-    stationery.position.set(3.4, 0.2, -4)
-    const pencil = new THREE.Group()
-    pencil.add(box([2, 0.24, 0.14], 0xe7b93f), box([0.25, 0.24, 0.14], 0xd98f8f, [-1.12, 0, 0]), box([0.25, 0.14, 0.12], 0x3a3230, [1.12, 0.05, 0]))
-    pencil.position.set(0, 2.55, 1.82)
-    stationery.add(pencil)
-
-    const sweets = makeShop({ wall: 0xf0d9d3, roof: 0x9a5f63, awning: 0xf3f0e6 })
-    sweets.position.set(-6, 0.2, 0.4)
-    const cake = makeCake()
-    cake.scale.setScalar(1.8)
-    cake.position.set(0, 2.45, 1.95)
-    sweets.add(cake)
-
-    const cafe = makeShop({ wall: 0xc9d0c0, roof: 0x4c5a50, awning: 0x4f7a63 })
-    cafe.position.set(-6, 0.2, 5.2)
-    const table = new THREE.Group()
-    const cup = makeCup()
-    cup.position.set(0, 0.8, 0)
-    table.add(box([0.12, 0.7, 0.12], 0x5b4a40), box([0.9, 0.1, 0.9], 0x9a7350, [0, 0.7, 0]), box([0.5, 0.45, 0.5], 0x7d5a4b, [-0.95, 0, 0]), cup)
-    table.position.set(-1, 0, 2.7)
-    cafe.add(table)
-
-    for (const shop of [sweets, cafe]) shop.rotation.y = Math.PI / 2
-    this.#scene.add(plain, stationery, sweets, cafe)
+    this.#place(makePlainShop(), [-1.4, 0.2, -4])
+    this.#place(makeStationery(), [3.4, 0.2, -4])
+    this.#place(makeSweets(), [-6, 0.2, 0.4], Math.PI / 2)
+    this.#place(makeCafe(), [-6, 0.2, 5.2], Math.PI / 2)
+    this.#place(makeTable(), [-3.1, 0.2, 6.3])
+    this.#place(makeMenuBoard(), [-3.6, 0.2, 7.35], 0.9)
   }
 
-  #addPerson(position: Vector, look: Look): Person {
-    const figure = makeFigure(look)
+  #place(thing: THREE.Object3D, position: Vector, turn = 0): void {
+    thing.position.set(...position)
+    thing.rotation.y = turn
+    this.#scene.add(thing)
+  }
+
+  #addPerson(figure: THREE.Group, position: Vector): Person {
     const marker = makeMarker()
-    marker.position.y = 2.55
+    marker.position.y = 2.45
     // Wider than the figure, so it is easy to tap on a phone. Never drawn.
     const hitArea = new THREE.Mesh(new THREE.BoxGeometry(1.5, 3, 1.5))
     hitArea.position.y = 1.4
     hitArea.visible = false
     figure.add(marker, hitArea)
-    figure.position.set(...position)
-    this.#scene.add(figure)
+    this.#place(figure, position, 0.6)
     return { figure, marker, hitArea }
   }
-}
-
-/** A box with ink outlines. The position is the centre of its base. */
-function box(size: Vector, color: number, [x, y, z]: Vector = [0, 0, 0]): THREE.Mesh {
-  const geometry = new THREE.BoxGeometry(...size)
-  const mesh = solid(geometry, color)
-  mesh.add(new THREE.LineSegments(
-    new THREE.EdgesGeometry(geometry),
-    new THREE.LineBasicMaterial({ color: INK }),
-  ))
-  mesh.position.set(x, y + size[1] / 2, z)
-  return mesh
-}
-
-function solid(geometry: THREE.BufferGeometry, color: number): THREE.Mesh {
-  const mesh = new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({ color }))
-  mesh.castShadow = true
-  mesh.receiveShadow = true
-  return mesh
-}
-
-/** A shop whose front faces +z. */
-function makeShop({ wall, roof, awning }: { wall: number; roof: number; awning: number }): THREE.Group {
-  const shop = new THREE.Group()
-  shop.add(
-    box([4.2, 3, 3.4], wall),
-    box([4.6, 0.3, 3.8], roof, [0, 3, 0]),
-    box([4.2, 0.16, 0.9], awning, [0, 2.25, 2.1]),
-    box([1, 1.9, 0.1], 0x8a6248, [1.2, 0, 1.7]),
-    box([1.9, 1.1, 0.1], 0xa9c6cc, [-0.7, 0.75, 1.7]),
-  )
-  return shop
-}
-
-interface Look {
-  clothes: number
-  hair: number
-  holding: THREE.Object3D
-}
-
-function makeFigure({ clothes, hair, holding }: Look): THREE.Group {
-  const body = solid(new THREE.CylinderGeometry(0.22, 0.46, 1.3, 20), clothes)
-  body.position.y = 0.65
-  const head = solid(new THREE.SphereGeometry(0.31, 24, 16), 0xf2cfae)
-  head.position.y = 1.55
-  const hairCap = solid(new THREE.SphereGeometry(0.35, 24, 16), hair)
-  hairCap.position.set(-0.05, 1.63, -0.09)
-  const hands = new THREE.Group()
-  hands.add(holding)
-  hands.position.set(0.12, 0.72, 0.52)
-
-  const figure = new THREE.Group()
-  figure.add(body, head, hairCap, hands)
-  figure.rotation.y = 0.55
-  return figure
-}
-
-function makeCake(): THREE.Group {
-  const cake = new THREE.Group()
-  const cherry = solid(new THREE.SphereGeometry(0.07, 12, 8), 0xc4453a)
-  cherry.position.y = 0.35
-  cake.add(box([0.44, 0.16, 0.34], 0xe9c98f), box([0.44, 0.12, 0.34], 0xfffaf0, [0, 0.16, 0]), cherry)
-  return cake
-}
-
-function makeCup(): THREE.Group {
-  const cup = new THREE.Group()
-  const side = solid(new THREE.CylinderGeometry(0.16, 0.12, 0.24, 16), 0xfffaf0)
-  side.position.y = 0.12
-  const coffee = solid(new THREE.CylinderGeometry(0.13, 0.13, 0.02, 16), 0x4a3024)
-  coffee.position.y = 0.24
-  cup.add(side, coffee)
-  return cup
-}
-
-function makeMarker(): THREE.Mesh {
-  const marker = new THREE.Mesh(
-    new THREE.ConeGeometry(0.17, 0.34, 4),
-    new THREE.MeshBasicMaterial({ color: 0xc4453a }),
-  )
-  marker.rotation.x = Math.PI
-  return marker
 }

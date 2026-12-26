@@ -41,3 +41,10 @@ Ticked when I can explain the item myself, not when it is built.
 - [ ] Why the reading check stopped on 話した although the audio was right, and how katakana settles it
 - [ ] Why the browser gets `novel-kanji.json` and not the word list with character names
 - [ ] Why each figure has an invisible box around it
+
+## Phase 3: the look
+
+- [ ] Why the scene is drawn three times (shape, colour, light) before the picture appears
+- [ ] How the shader finds where to put an ink line
+- [ ] Why the noise is calculated once and stored, and what that did to the drawing time
+- [ ] Why the hand-drawn border is a separate layer behind the text
