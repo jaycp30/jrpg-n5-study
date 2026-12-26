@@ -75,6 +75,7 @@ Ideas borrowed from the visual novel notes in [Claude Code Game Studios](https:/
 2. They remember: something said to モモ comes up later with ハル
 3. A log of lines already read, with the voice and word meanings, for review
 4. Faces that react: a smile or a surprised look
+5. Done 2026-12-26: each line is written in time with its voice, with a quiet pen sound made in code (`src/writer.ts`, `src/timing.ts`, `src/pen.ts`). Kanji take as long as their furigana
 
 Each choice needs at least two replies that fit, and every reply starts with a わたし line. English stays hidden on the choices, so they have to be read in Japanese.
 

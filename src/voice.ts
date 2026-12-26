@@ -10,17 +10,26 @@ export function voicesFor(conversation: string): string[] {
     .map((path) => files[path]!)
 }
 
+export interface PlayingVoice {
+  seconds: number
+  /** How many seconds have been heard. */
+  position: () => number
+}
+
 export class VoicePlayer {
   readonly #audio = new Audio()
 
-  async play(url: string, { slow = false } = {}): Promise<void> {
+  /** Resolves once the voice starts, or with nothing if it cannot play. */
+  async play(url: string, { slow = false } = {}): Promise<PlayingVoice | undefined> {
     this.#audio.src = url
     this.#audio.playbackRate = slow ? SLOW_RATE : 1
     try {
       await this.#audio.play()
+      return { seconds: this.#audio.duration, position: () => this.#audio.currentTime }
     } catch (error) {
       const interrupted = error instanceof DOMException && error.name === 'AbortError'
-      if (!interrupted) throw error
+      if (!interrupted) console.error('The voice could not play', error)
+      return undefined
     }
   }
 

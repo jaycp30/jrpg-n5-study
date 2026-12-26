@@ -467,6 +467,25 @@ body:not(.show-dictation) .result {
   background: #f3dfae;
 }
 
+.text :is(span, ruby, rt) {
+  transition: opacity 0.12s;
+}
+
+/* Chrome does not pass a word's opacity on to its furigana. */
+.text .unwritten,
+.text .unwritten rt {
+  opacity: 0;
+}
+
+/* A tap finishes the line, wherever it lands. */
+.writing .text {
+  pointer-events: none;
+}
+
+.writing .english {
+  visibility: hidden;
+}
+
 .text-hidden :is(.text, .english) {
   visibility: hidden;
 }

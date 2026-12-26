@@ -54,3 +54,6 @@ Ticked when I can explain the item myself, not when it is built.
 - [ ] What happens to the list of lines when a reply is chosen, and why the choice comes back after a misunderstanding
 - [ ] Why a misunderstanding does not change the "4 / 12" count
 - [ ] Why the first reply is not selected automatically when the choices appear
+- [ ] Why the writing follows the voice's own position instead of a timer
+- [ ] Why counting kana is enough to time a Japanese line, and what ょ, っ and ー count as
+- [ ] Why the hidden characters already take up their space

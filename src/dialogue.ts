@@ -2,7 +2,11 @@ import { allLines, isChoice, Story, type Choice, type Conversation, type Line, t
 import { checkDictation } from './dictation.ts'
 import { renderPhrases, renderPlain, toPlainText } from './phrases.ts'
 import { MeaningPanel } from './meaning.ts'
-import type { VoicePlayer } from './voice.ts'
+import { Pen } from './pen.ts'
+import type { PlayingVoice, VoicePlayer } from './voice.ts'
+import { Writer } from './writer.ts'
+
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 
 interface DialogueEvents {
   /** Runs when a line becomes visible, with its plain text. */
@@ -22,6 +26,8 @@ export class DialogueBox {
   readonly #replies: HTMLElement
   readonly #meaning: MeaningPanel
   readonly #player: VoicePlayer
+  readonly #pen = new Pen()
+  readonly #writer = new Writer((beats) => this.#pen.write(beats), () => this.#setWriting(false))
   readonly #events: DialogueEvents
   #story = new Story({ lines: [] })
   #voices = new Map<Line, string>()
@@ -50,8 +56,8 @@ export class DialogueBox {
       const selectingText = !document.getSelection()?.isCollapsed
       if (!onOtherControl && !selectingText) this.advance()
     })
-    find(root, '.replay').addEventListener('click', () => this.#playLine())
-    find(root, '.slow').addEventListener('click', () => this.#playLine({ slow: true }))
+    find(root, '.replay').addEventListener('click', () => this.#replay())
+    find(root, '.slow').addEventListener('click', () => this.#replay({ slow: true }))
     find(root, '.answer').addEventListener('submit', (event) => {
       event.preventDefault()
       this.#checkAnswer()
@@ -64,8 +70,10 @@ export class DialogueBox {
 
   set sound(on: boolean) {
     this.#sound = on
+    this.#pen.on = on
     if (on) return
     this.#player.stop()
+    this.#writer.finish()
     if (this.#isTextHidden) this.#revealText()
   }
 
@@ -92,6 +100,11 @@ export class DialogueBox {
 
   advance(): void {
     if (this.#isChoosing) return
+    if (this.#writer.isWriting) {
+      this.#writer.finish()
+      this.#next.focus()
+      return
+    }
     if (this.#isTextHidden) {
       this.#revealText()
       this.#next.focus()
@@ -142,8 +155,18 @@ export class DialogueBox {
     }))
   }
 
-  #playLine(options?: { slow: boolean }): void {
-    void this.#player.play(this.#voices.get(this.#line)!, options)
+  #playLine(options?: { slow: boolean }): Promise<PlayingVoice | undefined> {
+    return this.#player.play(this.#voices.get(this.#line)!, options)
+  }
+
+  #replay(options?: { slow: boolean }): void {
+    this.#writer.finish()
+    void this.#playLine(options)
+  }
+
+  #setWriting(on: boolean): void {
+    this.#root.classList.toggle('writing', on)
+    this.#text.ariaBusy = String(on)
   }
 
   #showStep(): void {
@@ -192,7 +215,10 @@ export class DialogueBox {
     this.#english.replaceChildren(renderPhrases(line.english))
     this.#labelNext()
     if (!this.#isTextHidden) this.#events.onRead(toPlainText(line.text))
-    if (this.#sound) this.#playLine()
+    const voice = this.#sound ? this.#playLine() : undefined
+    const writes = !this.#isTextHidden && !justChosen && !reducedMotion.matches
+    this.#setWriting(writes)
+    if (writes) void this.#writer.write(this.#text, voice)
     if (typing) this.#answer.focus()
     else this.#next.focus()
   }
