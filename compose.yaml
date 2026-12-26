@@ -7,3 +7,10 @@ services:
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
+
+  # Only for making audio, with "npm run voices". The game does not need it.
+  voicevox:
+    image: voicevox/voicevox_engine:cpu-0.26.2
+    profiles: [voices]
+    ports:
+      - "127.0.0.1:50021:50021"

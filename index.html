@@ -18,6 +18,14 @@
         <input id="english" type="checkbox" />
         えいご
       </label>
+      <label>
+        <input id="sound" type="checkbox" />
+        おと
+      </label>
+      <label>
+        <input id="listen-first" type="checkbox" />
+        ききとり
+      </label>
     </div>
 
     <button id="talk" type="button">はなす</button>
@@ -28,9 +36,15 @@
       <p class="english" lang="en"></p>
       <footer>
         <span class="count"></span>
+        <span class="audio">
+          <button class="replay" type="button">もういちど</button>
+          <button class="slow" type="button">ゆっくり</button>
+        </span>
         <button class="next" type="button">つぎ</button>
       </footer>
     </section>
+
+    <p class="credit"></p>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

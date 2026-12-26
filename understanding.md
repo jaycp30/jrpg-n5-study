@@ -21,3 +21,10 @@ Ticked when I can explain the item myself, not when it is built.
 - [ ] Why one press of Enter skipped line 1, and what `preventDefault` changed
 - [ ] Why the server listens on `0.0.0.0` in the container but the port is still private to this Mac
 - [ ] Why the image is built in two stages
+
+## Phase 2: voices
+
+- [ ] Why the audio is made ahead of time and the VOICEVOX engine is not in the game's image
+- [ ] How the reading check finds a misread kanji, and what it still cannot tell me
+- [ ] Why the file name contains a hash of the text and the voice
+- [ ] Why the audio has its own terms, separate from the code's licence

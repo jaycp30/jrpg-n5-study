@@ -10,7 +10,8 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "start": "node server/index.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "voices": "docker compose up -d voicevox && node tools/voices.ts && docker compose rm -sf voicevox"
   },
   "dependencies": {
     "@hono/node-server": "2.2.0",

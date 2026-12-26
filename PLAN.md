@@ -55,9 +55,12 @@ Run it: `docker compose up --build --wait -d`, then open <http://127.0.0.1:8080>
 - Lines aimed at the novel's most common kanji and its casual patterns (って, んだ/んです, かな, じゃない)
 - Novel-style narration in plain form
 - "Percent of the novel's kanji met" progress
-- VOICEVOX audio per line; listen-first mode, replay, slow playback, dictation
+- Done 2026-12-26: VOICEVOX audio per line, listen-first mode, replay, slow playback
+- Dictation: type what I heard, checked against the script
 - Tap a word for its meaning (needs a dictionary; check the licence first)
 - Approved 2026-12-26: downloading the VOICEVOX image (about 2 GB) and a dictionary once its licence is checked
+
+After editing a line, run `npm run voices` (needs Docker and `ffmpeg`). It makes only the missing audio and stops if VOICEVOX reads a kanji differently from the furigana. Voices are set in `content/voices.json`; terms and credit are in `content/voice/README.md`.
 
 ### Phase 3: the look
 - One art test scene before anything else

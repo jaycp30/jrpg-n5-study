@@ -7,3 +7,5 @@
 !content/dialogue
 !src
 !server
+!content/voice
+!content/voices.json

@@ -1,4 +1,4 @@
-import { renderFurigana } from './furigana.ts'
+import { parseFurigana, renderFurigana } from './furigana.ts'
 
 export interface Phrase {
   /** Shared by a Japanese phrase and its English. Missing when there is no match. */
@@ -23,6 +23,12 @@ export function parsePhrases(markup: string): Phrase[] {
   addPlain(markup.slice(position))
   return phrases
 }
+
+const segmentsOf = (markup: string) => parsePhrases(markup).flatMap((phrase) => parseFurigana(phrase.markup))
+
+export const toPlainText = (markup: string) => segmentsOf(markup).map(({ text }) => text).join('')
+
+export const toKana = (markup: string) => segmentsOf(markup).map(({ text, reading }) => reading ?? text).join('')
 
 export function renderPhrases(markup: string): DocumentFragment {
   const fragment = document.createDocumentFragment()
