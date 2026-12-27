@@ -15,7 +15,7 @@ export interface Result {
 const normalise = (text: string) => text.normalize('NFKC').replace(/[\s\p{P}\p{S}]/gu, '')
 
 /** Kanji that a keyboard offers for words the script writes in kana. */
-const KEYBOARD_KANJI = { 沢山: 'たくさん', 下さい: 'ください' }
+const KEYBOARD_KANJI = { 沢山: 'たくさん', 下さい: 'ください', 明日: 'あした', 皆さん: 'みなさん' }
 
 const toHiragana = (text: string) =>
   text.replace(/[ァ-ヶ]/g, (kana) => String.fromCharCode(kana.charCodeAt(0) - 0x60))

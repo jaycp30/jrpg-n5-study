@@ -33,6 +33,7 @@ describe('checkDictation', () => {
 
   it('accepts the kanji a keyboard offers for words written in kana', () => {
     expect(checkDictation('沢山食べて下さい', '[1:たくさん] [2:{食|た}べて ください]').correct).toBe(true)
+    expect(checkDictation('皆さん、また明日', '[1:みなさん]、[2:また あした]').correct).toBe(true)
   })
 
   it('treats small and full-size kana as different', () => {
