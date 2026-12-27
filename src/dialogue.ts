@@ -74,19 +74,21 @@ export class DialogueBox {
     if (on) return
     this.#player.stop()
     this.#writer.finish()
-    if (this.#isTextHidden) this.#revealText()
+    if (!this.#isTextHidden) return
+    if (this.#line.typed) this.#showTextToCopy()
+    else this.#revealText()
   }
 
   /** Hides each new line until it has been heard. */
   set listenFirst(on: boolean) {
     this.#listenFirst = on
-    if (!on && this.#isTextHidden) this.#revealText()
+    if (!on && this.#isTextHidden && !this.#line.typed) this.#revealText()
   }
 
   /** Hides each new line and asks for it to be typed. */
   set dictation(on: boolean) {
     this.#dictation = on
-    if (!on && this.#isTextHidden) this.#revealText()
+    if (!on && this.#isTextHidden && !this.#line.typed) this.#revealText()
   }
 
   /** A story without voices has no audio addresses at all. */
@@ -131,6 +133,13 @@ export class DialogueBox {
 
   #revealText(): void {
     this.#root.classList.remove('text-hidden', 'typing')
+    this.#labelNext()
+    this.#events.onRead(toPlainText(this.#line.text))
+  }
+
+  /** Without sound there is nothing to write down, so the player copies the line. */
+  #showTextToCopy(): void {
+    this.#root.classList.remove('text-hidden')
     this.#labelNext()
     this.#events.onRead(toPlainText(this.#line.text))
   }
@@ -206,11 +215,12 @@ export class DialogueBox {
     this.#line = line
     const canHear = this.#sound && this.#voices.has(line)
     // The player has just read a chosen reply, so there is no point in hiding it.
-    const typing = canHear && this.#dictation && !justChosen
+    const typing = line.typed || (canHear && this.#dictation && !justChosen)
 
     this.#root.classList.toggle('narration', !line.speaker)
-    this.#root.classList.toggle('text-hidden', typing || (canHear && this.#listenFirst && !justChosen))
+    this.#root.classList.toggle('text-hidden', canHear && (typing || (this.#listenFirst && !justChosen)))
     this.#root.classList.toggle('typing', typing)
+    this.#root.classList.toggle('typed', line.typed ?? false)
     this.#answer.value = ''
     this.#speaker.textContent = line.speaker ?? ''
     this.#text.replaceChildren(renderPhrases(line.text))

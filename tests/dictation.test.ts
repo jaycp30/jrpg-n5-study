@@ -31,6 +31,10 @@ describe('checkDictation', () => {
     expect(shown('これはきのうっていうけきです', line)).toBe('これはきのうっていうけ＿きです')
   })
 
+  it('accepts the kanji a keyboard offers for words written in kana', () => {
+    expect(checkDictation('沢山食べて下さい', '[1:たくさん] [2:{食|た}べて ください]').correct).toBe(true)
+  })
+
   it('treats small and full-size kana as different', () => {
     expect(checkDictation('もつて', '[1:もって]').correct).toBe(false)
   })

@@ -14,6 +14,9 @@ export interface Result {
 
 const normalise = (text: string) => text.normalize('NFKC').replace(/[\s\p{P}\p{S}]/gu, '')
 
+/** Kanji that a keyboard offers for words the script writes in kana. */
+const KEYBOARD_KANJI = { 沢山: 'たくさん', 下さい: 'ください' }
+
 const toHiragana = (text: string) =>
   text.replace(/[ァ-ヶ]/g, (kana) => String.fromCharCode(kana.charCodeAt(0) - 0x60))
 
@@ -30,11 +33,12 @@ export function checkDictation(answer: string, markup: string): Result {
 }
 
 function replaceKanji(answer: string, markup: string): string {
-  return parsePhrases(markup)
+  const fromScript = parsePhrases(markup)
     .flatMap((phrase) => parseFurigana(phrase.markup))
     .filter((segment) => segment.reading)
     .sort((a, b) => b.text.length - a.text.length)
-    .reduce((text, segment) => text.replaceAll(segment.text, segment.reading!), answer)
+    .map(({ text, reading }) => [text, reading!] as const)
+  return [...fromScript, ...Object.entries(KEYBOARD_KANJI)].reduce((text, [kanji, kana]) => text.replaceAll(kanji, kana), answer)
 }
 
 /** Lines up two texts on their longest common run of characters. */

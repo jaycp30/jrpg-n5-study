@@ -83,6 +83,7 @@ Each choice needs at least two replies that fit, and every reply starts with a „
 - A caf√© from inside, a player who walks (click, tap or arrow keys), and conversations that start on arrival
 - The game plays a story folder mounted at `/app/story`, or the town when there is none. `?town` always shows the town
 - A story folder holds `story.json`, `dialogue/`, `words.json` and `glossary.json`, plus `voices.json` and `voice/` once it is voiced
+- Built 2026-12-27: a line marked `"typed": true` is typed by the player, who hears it and sees its English. With the sound off, the line is shown to copy
 - A private story lives in `private/story` and is mounted by the ignored `compose.override.yaml`, so it never enters the repo or the image
 - `CONTENT=private/story npm run voices` (or `glossary`) makes its files; the tests check that folder too
 

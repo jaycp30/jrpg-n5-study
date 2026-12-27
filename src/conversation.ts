@@ -7,6 +7,8 @@ export interface Line {
   /** Words in each numbered phrase, as keys of content/words.json. */
   words: string[]
   english: string
+  /** The player types this line after hearing it, with the English on screen. */
+  typed?: true
 }
 
 export interface Reply {

@@ -7,7 +7,7 @@ import stationery from '../content/dialogue/stationery.json'
 import sweets from '../content/dialogue/sweets.json'
 import townGlossary from '../content/glossary.json'
 import townVoices from '../content/voices.json'
-import { buildCafeRoom, CAFE_ROOM, makePaper, makeSmoke, WHOLE_ROOM } from './cafe-room.ts'
+import { buildCafeRoom, CAFE_ROOM, makePaper, makePhone, makeSmoke, WHOLE_ROOM } from './cafe-room.ts'
 import type { Conversation } from './conversation.ts'
 import { DialogueBox, find } from './dialogue.ts'
 import { makePerson, type Vector } from './models.ts'
@@ -28,6 +28,8 @@ const story = new URLSearchParams(location.search).has('town') ? undefined : awa
 // The signs are drawn with this font, so it has to be ready first.
 const signs = `カフェぶんぼうぐおかしコーヒーちゃケーキ${story?.scenes.flatMap(({ board }) => board).join('') ?? ''}`
 await document.fonts.load('600 1em "Klee One"', signs).catch((error) => console.warn('Sign font missing', error))
+
+const THINGS = { paper: makePaper, smoke: makeSmoke, phone: makePhone }
 
 let afterTalking = () => {}
 const dialogue = new DialogueBox(find(document, '#dialogue'), new VoicePlayer(), story?.glossary ?? townGlossary.words, {
@@ -71,8 +73,8 @@ function playStory({ episode, title, titleEnglish, player, scenes, conversations
   function setScene(): void {
     stage.clear()
     buildCafeRoom(stage, scene)
-    for (const [name, { look, thing, at, height = 0, turn, stand }] of Object.entries(scene.spots)) {
-      const object = look ? makePerson(toAppearance(look)) : thing === 'smoke' ? makeSmoke() : makePaper()
+    for (const [name, { look, thing = 'paper', at, height = 0, turn, stand }] of Object.entries(scene.spots)) {
+      const object = look ? makePerson(toAppearance(look)) : THINGS[thing]()
       const position: Vector = [at.x, height, at.z]
       stage.addSpot(name, object, position, { turn, stand, markerHeight: look ? 2.45 : 1.15 })
     }

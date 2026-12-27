@@ -147,6 +147,11 @@ export function makeSmoke(): THREE.Group {
   return group(rod(0.17, 0.17, 0.02, 0x2f2624), ...puffs.map(([x, y, size]) => ball(size, 0xa9a39c, [x, y, 0], { id })))
 }
 
+/** Lies on a table with its screen lit. */
+export function makePhone(): THREE.Group {
+  return group(box([0.24, 0.03, 0.44], 0x4d5653), box([0.2, 0.01, 0.38], 0xcfe3ea, [0, 0.03, 0]))
+}
+
 /** A sheet of paper on the counter, facing the camera. */
 export function makePaper(): THREE.Group {
   const sheet = box([0.5, 0.62, 0.02], 0xfffdf6)

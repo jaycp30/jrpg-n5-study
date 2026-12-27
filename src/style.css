@@ -428,8 +428,14 @@ body:not(.show-english) .text [role='button'] {
   display: flex;
 }
 
-.typing :is(.text, .english) {
+.typing.text-hidden .text,
+.typing:not(.typed) .english {
   display: none !important;
+}
+
+.typing.typed .english {
+  display: block;
+  visibility: visible;
 }
 
 .answer input {
@@ -450,7 +456,7 @@ body:not(.show-english) .text [role='button'] {
   font-size: 1.25rem;
 }
 
-body:not(.show-dictation) .result {
+body:not(.show-dictation) :not(.typed) > .result {
   display: none;
 }
 

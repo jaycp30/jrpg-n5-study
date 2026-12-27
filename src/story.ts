@@ -16,7 +16,7 @@ export interface StorySpot {
   label: string
   /** A person has a look. Anything else is a thing. */
   look?: PersonLook
-  thing?: 'paper' | 'smoke'
+  thing?: 'paper' | 'smoke' | 'phone'
   /** Out of sight until this conversation is over. */
   arrivesAfter?: string
   at: Point
