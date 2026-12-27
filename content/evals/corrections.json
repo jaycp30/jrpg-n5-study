@@ -124,8 +124,7 @@
       "この カップは おおきくないです。",
       "この カップは おおきくありません。"
     ],
-    "explanation": "An い adjective changes い to くない.",
-    "needsSpeaker": "おおきいじゃない is fine when it means \"it is big, isn't it?\"."
+    "explanation": "An い adjective changes い to くない."
   },
   {
     "id": "c12",
@@ -205,22 +204,21 @@
     "correct": false,
     "mistake": "typo",
     "corrections": [
-      "おばあさんは はちじゅっさいです。わたしの ははの ははです。"
+      "おばあさんは はちじゅっさいです。わたしの ははの ははです。",
+      "そぼは はちじゅっさいです。わたしの ははの ははです。"
     ],
     "explanation": "おばあさん is grandmother. おばさん, with a short あ, is aunt."
   },
   {
     "id": "c19",
-    "sentence": "わたしは のみます コーヒーを まいあさ。",
-    "meaning": "I drink coffee every morning.",
+    "sentence": "から えき あるきました。",
+    "meaning": "I walked from the station.",
     "correct": false,
     "mistake": "word order",
     "corrections": [
-      "わたしは まいあさ コーヒーを のみます。",
-      "まいあさ わたしは コーヒーを のみます。"
+      "えきから あるきました。"
     ],
-    "explanation": "The verb goes at the end of the sentence.",
-    "needsSpeaker": "People do add words after the verb when speaking."
+    "explanation": "から goes after the place you start from."
   },
   {
     "id": "c20",
@@ -255,7 +253,8 @@
     "meaning": "I want to drink water.",
     "correct": true,
     "corrections": [],
-    "explanation": "With たい, both が and を are fine."
+    "explanation": "With たい, both が and を are fine.",
+    "source": "Tatoeba 10901740, small_snow"
   },
   {
     "id": "c24",
@@ -271,7 +270,8 @@
     "meaning": "It is snowing.",
     "correct": true,
     "corrections": [],
-    "explanation": "ふって います describes snow falling now."
+    "explanation": "ふって います describes snow falling now.",
+    "source": "Tatoeba 4975839, rachie"
   },
   {
     "id": "c26",
@@ -295,7 +295,8 @@
     "meaning": "I live in Tokyo.",
     "correct": true,
     "corrections": [],
-    "explanation": "すむ takes に for the place, not で."
+    "explanation": "すむ takes に for the place, not で.",
+    "source": "Tatoeba 124249, bunbuku"
   },
   {
     "id": "c29",
@@ -312,5 +313,185 @@
     "correct": true,
     "corrections": [],
     "explanation": "は marks the person and が marks the part being described."
+  },
+  {
+    "id": "c31",
+    "sentence": "しちじに いえを でます。",
+    "meaning": "I leave home at seven.",
+    "correct": true,
+    "corrections": [],
+    "explanation": "を marks the place you leave.",
+    "source": "Tatoeba 10982398, small_snow"
+  },
+  {
+    "id": "c32",
+    "sentence": "トムは いま すぐに でんしゃを おります。",
+    "meaning": "Tom will get off the train right away.",
+    "correct": true,
+    "corrections": [],
+    "explanation": "おりる takes を for what you get off, although のる takes に.",
+    "source": "Tatoeba 7967890, Ninja"
+  },
+  {
+    "id": "c33",
+    "sentence": "バスを のりまちがえた。",
+    "meaning": "I got on the wrong bus.",
+    "correct": true,
+    "corrections": [],
+    "explanation": "のりまちがえる takes を, although のる takes に.",
+    "source": "Tatoeba 479993, bunbuku"
+  },
+  {
+    "id": "c34",
+    "sentence": "バスに のりおくれた。",
+    "meaning": "We missed our bus.",
+    "correct": true,
+    "corrections": [],
+    "explanation": "のりおくれる takes に for the bus you miss.",
+    "source": "Tatoeba 12934040, small_snow"
+  },
+  {
+    "id": "c35",
+    "sentence": "いもうとは えが じょうずです。",
+    "meaning": "My younger sister is good at drawing.",
+    "correct": true,
+    "corrections": [],
+    "explanation": "じょうず takes が for the skill.",
+    "source": "Tatoeba 10901736, small_snow"
+  },
+  {
+    "id": "c36",
+    "sentence": "この たんごが わかりません。",
+    "meaning": "I don't understand this word.",
+    "correct": true,
+    "corrections": [],
+    "explanation": "わかる takes が for what you understand.",
+    "source": "Tatoeba 2179159, tommy_san"
+  },
+  {
+    "id": "c37",
+    "sentence": "こどもが ほしい？",
+    "meaning": "Do you want children? (to a friend)",
+    "correct": true,
+    "corrections": [],
+    "explanation": "ほしい takes が. A casual question needs no か.",
+    "source": "Tatoeba 2040863, bunbuku"
+  },
+  {
+    "id": "c38",
+    "sentence": "くるまに きを つけてね。",
+    "meaning": "Watch out for cars. (to a friend)",
+    "correct": true,
+    "corrections": [],
+    "explanation": "きを つける takes に for the danger. ください can be left out with a friend.",
+    "source": "Tatoeba 11041729, small_snow"
+  },
+  {
+    "id": "c39",
+    "sentence": "ここに すわって。",
+    "meaning": "Sit here. (to a friend)",
+    "correct": true,
+    "corrections": [],
+    "explanation": "すわる takes に for the seat. The て form alone is a casual request.",
+    "source": "Tatoeba 10842071, small_snow"
+  },
+  {
+    "id": "c40",
+    "sentence": "トムは けっこんして います。",
+    "meaning": "Tom is married.",
+    "correct": true,
+    "corrections": [],
+    "explanation": "て います describes a state that continues.",
+    "source": "Tatoeba 12324563, bunbuku"
+  },
+  {
+    "id": "c41",
+    "sentence": "その はなしは しって います。",
+    "meaning": "I know that story.",
+    "correct": true,
+    "corrections": [],
+    "explanation": "しって います means you know it now. は marks the story as the topic.",
+    "source": "Tatoeba 206034, small_snow"
+  },
+  {
+    "id": "c42",
+    "sentence": "はいっても いいですか？",
+    "meaning": "May I come in?",
+    "correct": true,
+    "corrections": [],
+    "explanation": "ても いいですか asks for permission.",
+    "source": "Tatoeba 4147428, tommy_san"
+  },
+  {
+    "id": "c43",
+    "sentence": "もう いかなければ なりません。",
+    "meaning": "I have to go now.",
+    "correct": true,
+    "corrections": [],
+    "explanation": "なければ なりません means you must do it.",
+    "source": "Tatoeba 194208, bunbuku"
+  },
+  {
+    "id": "c44",
+    "sentence": "くじらを みた ことが ありますか。",
+    "meaning": "Have you ever seen a whale?",
+    "correct": true,
+    "corrections": [],
+    "explanation": "The past form with ことが あります is about experience.",
+    "source": "Tatoeba 176002, small_snow"
+  },
+  {
+    "id": "c45",
+    "sentence": "いま、くうこうに つきました。",
+    "meaning": "I have just arrived at the airport.",
+    "correct": true,
+    "corrections": [],
+    "explanation": "いま can go with the past form for something that has just happened.",
+    "source": "Tatoeba 172920, bunbuku"
+  },
+  {
+    "id": "c46",
+    "sentence": "いっしょに いかない？",
+    "meaning": "Do you want to come along? (to a friend)",
+    "correct": true,
+    "corrections": [],
+    "explanation": "A negative question is a normal way to invite someone.",
+    "source": "Tatoeba 190532, bunbuku"
+  },
+  {
+    "id": "c47",
+    "sentence": "あしたは ともだちと あう よていだ。",
+    "meaning": "I am seeing a friend tomorrow.",
+    "correct": true,
+    "corrections": [],
+    "explanation": "あう takes と or に. よていだ says it is planned.",
+    "source": "Tatoeba 80245, bunbuku"
+  },
+  {
+    "id": "c48",
+    "sentence": "たまに としょかんに いきます。",
+    "meaning": "I go to the library from time to time.",
+    "correct": true,
+    "corrections": [],
+    "explanation": "たまに already ends in に, so に appears twice.",
+    "source": "Tatoeba 11467347, small_snow"
+  },
+  {
+    "id": "c49",
+    "sentence": "ぼくは コーヒーより こうちゃが すきだ。",
+    "meaning": "I prefer tea to coffee.",
+    "correct": true,
+    "corrections": [],
+    "explanation": "より marks the one you like less.",
+    "source": "Tatoeba 82109, bunbuku"
+  },
+  {
+    "id": "c50",
+    "sentence": "ゆうはんは もう たべましたか。",
+    "meaning": "Have you had dinner?",
+    "correct": true,
+    "corrections": [],
+    "explanation": "は can replace を when the thing is the topic.",
+    "source": "Tatoeba 79059, bunbuku"
   }
 ]

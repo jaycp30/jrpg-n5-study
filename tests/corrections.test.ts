@@ -9,8 +9,8 @@ interface Entry {
   mistake?: string
   corrections: string[]
   explanation: string
-  /** Why a Japanese speaker should check this entry. */
-  needsSpeaker?: string
+  /** The native-written sentence this one is taken from. */
+  source?: string
 }
 
 const entries: Entry[] = readJson('content/evals/corrections.json')

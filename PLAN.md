@@ -94,7 +94,10 @@ Each choice needs at least two replies that fit, and every reply starts with a ã
 
 ### Phase 4: AI
 - `/api` routes: NPC reply, correction, explanation
-- An eval of about 30 sentences with planted mistakes, including correct ones that must be left alone
+- An eval of 50 sentences: 20 with a planted mistake and 30 correct ones that must be left alone
+- The answers are fixed and code does the scoring; no AI judges another AI
+- Pass mark, set before the three models are compared: in each of three runs, no correct sentence changed and at least 18 of the 20 mistakes found. A correction missing from the accepted list is checked by hand
+- 23 of the correct sentences are by native speakers on Tatoeba (CC BY 2.0 FR, rewritten in kana with spaces). The other 27 answers have no speaker's check yet
 - Compare the three models on score, speed and cost per reply
 
 ### Phase 5: AWS
