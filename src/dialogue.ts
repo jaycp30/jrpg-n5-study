@@ -1,7 +1,7 @@
 import { allLines, isChoice, Story, type Choice, type Conversation, type Line, type Reply } from './conversation.ts'
 import { checkDictation } from './dictation.ts'
 import { renderPhrases, renderPlain, toPlainText } from './phrases.ts'
-import { MeaningPanel } from './meaning.ts'
+import { MeaningPanel, type Meaning } from './meaning.ts'
 import { Pen } from './pen.ts'
 import type { PlayingVoice, VoicePlayer } from './voice.ts'
 import { Writer } from './writer.ts'
@@ -37,7 +37,7 @@ export class DialogueBox {
   #listenFirst = false
   #dictation = false
 
-  constructor(root: HTMLElement, player: VoicePlayer, events: DialogueEvents) {
+  constructor(root: HTMLElement, player: VoicePlayer, glossary: Record<string, Meaning>, events: DialogueEvents) {
     this.#root = root
     this.#speaker = find(root, '.speaker')
     this.#text = find(root, '.text')
@@ -47,7 +47,7 @@ export class DialogueBox {
     this.#answer = find<HTMLInputElement>(root, '.answer input')
     this.#result = find(root, '.result')
     this.#replies = find(root, '.replies')
-    this.#meaning = new MeaningPanel(find(root, '.meaning'), this.#text, (id) => this.#line.words[id - 1]!)
+    this.#meaning = new MeaningPanel(find(root, '.meaning'), this.#text, (id) => this.#line.words[id - 1]!, glossary)
     this.#player = player
     this.#events = events
 
@@ -89,10 +89,11 @@ export class DialogueBox {
     if (!on && this.#isTextHidden) this.#revealText()
   }
 
+  /** A story without voices has no audio addresses at all. */
   open(conversation: Conversation, voices: string[]): void {
     const lines = allLines(conversation)
-    if (voices.length !== lines.length) throw new Error('Run "npm run voices": some lines have no audio')
-    this.#voices = new Map(lines.map((line, index) => [line, voices[index]!]))
+    if (voices.length && voices.length !== lines.length) throw new Error('Run "npm run voices": some lines have no audio')
+    this.#voices = new Map(voices.map((voice, index) => [lines[index]!, voice]))
     this.#story = new Story(conversation)
     this.#root.hidden = false
     this.#showStep()
@@ -155,8 +156,9 @@ export class DialogueBox {
     }))
   }
 
-  #playLine(options?: { slow: boolean }): Promise<PlayingVoice | undefined> {
-    return this.#player.play(this.#voices.get(this.#line)!, options)
+  async #playLine(options?: { slow: boolean }): Promise<PlayingVoice | undefined> {
+    const voice = this.#voices.get(this.#line)
+    return voice === undefined ? undefined : this.#player.play(voice, options)
   }
 
   #replay(options?: { slow: boolean }): void {
@@ -202,11 +204,12 @@ export class DialogueBox {
 
   #showLine(line: Line, { justChosen = false } = {}): void {
     this.#line = line
+    const canHear = this.#sound && this.#voices.has(line)
     // The player has just read a chosen reply, so there is no point in hiding it.
-    const typing = this.#sound && this.#dictation && !justChosen
+    const typing = canHear && this.#dictation && !justChosen
 
     this.#root.classList.toggle('narration', !line.speaker)
-    this.#root.classList.toggle('text-hidden', typing || (this.#sound && this.#listenFirst && !justChosen))
+    this.#root.classList.toggle('text-hidden', typing || (canHear && this.#listenFirst && !justChosen))
     this.#root.classList.toggle('typing', typing)
     this.#answer.value = ''
     this.#speaker.textContent = line.speaker ?? ''
@@ -215,8 +218,8 @@ export class DialogueBox {
     this.#english.replaceChildren(renderPhrases(line.english))
     this.#labelNext()
     if (!this.#isTextHidden) this.#events.onRead(toPlainText(line.text))
-    const voice = this.#sound ? this.#playLine() : undefined
-    const writes = !this.#isTextHidden && !justChosen && !reducedMotion.matches
+    const voice = canHear ? this.#playLine() : undefined
+    const writes = !this.#isTextHidden && !reducedMotion.matches
     this.#setWriting(writes)
     if (writes) void this.#writer.write(this.#text, voice)
     if (typing) this.#answer.focus()

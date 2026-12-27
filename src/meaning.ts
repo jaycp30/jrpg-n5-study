@@ -1,23 +1,21 @@
-import glossary from '../content/glossary.json'
-
 export interface Meaning {
   reading?: string
   meaning: string
   note?: string
 }
 
-const words = glossary.words as Record<string, Meaning>
-
 /** Shows the words inside a phrase when the phrase is clicked. */
 export class MeaningPanel {
   readonly #panel: HTMLElement
   readonly #text: HTMLElement
   readonly #wordsIn: (phraseId: number) => string
+  readonly #glossary: Record<string, Meaning>
 
-  constructor(panel: HTMLElement, text: HTMLElement, wordsIn: (phraseId: number) => string) {
+  constructor(panel: HTMLElement, text: HTMLElement, wordsIn: (phraseId: number) => string, glossary: Record<string, Meaning>) {
     this.#panel = panel
     this.#text = text
     this.#wordsIn = wordsIn
+    this.#glossary = glossary
 
     text.addEventListener('click', (event) => this.#toggle(event))
     text.addEventListener('keydown', (event) => {
@@ -53,8 +51,8 @@ export class MeaningPanel {
 
   #show(keys: string): void {
     const rows = keys.split(' ').flatMap((key) => {
-      const word = words[key]
-      if (!word) throw new Error(`"${key}" is not in content/glossary.json`)
+      const word = this.#glossary[key]
+      if (!word) throw new Error(`"${key}" is not in glossary.json`)
       const term = document.createElement('dt')
       term.textContent = key.replace(/#\d+$/, '') + (word.reading ? `（${word.reading}）` : '')
       const meaning = document.createElement('dd')

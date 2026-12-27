@@ -1,0 +1,139 @@
+import * as THREE from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { ball, box, CREAM, DARK_WOOD, group, lettering, makeCup, makePot, makeTable, part, rod, SIGN, stool, TIMBER, windowFrame } from './models.ts'
+import type { Stage, View } from './stage.ts'
+import type { Room } from './walking.ts'
+
+export const WHOLE_ROOM: View = { target: new THREE.Vector3(0, 0.6, -0.2), height: 12.5, minWidth: 14.5, fromTop: 0.5, fromTopOnPhone: 0.45 }
+
+const WALL_HEIGHT = 3.1
+const COUNTER_TOP = 1
+
+export const CAFE_ROOM: Room = {
+  floor: { x: 0, z: -0.25, width: 10, depth: 9.5 },
+  blocked: [
+    { x: 0, z: -4.5, width: 10, depth: 1 },
+    { x: 0.6, z: -2, width: 2.8, depth: 2.4 },
+    { x: 1.7, z: 0.6, width: 6.6, depth: 0.8 },
+    { x: 1.7, z: 1.35, width: 6.6, depth: 0.5 },
+    { x: -2.2, z: 3.2, width: 1.9, depth: 1.9 },
+    { x: 2.6, z: 3.2, width: 1.9, depth: 1.9 },
+    { x: -4.6, z: -0.3, width: 0.6, depth: 0.6 },
+  ],
+}
+
+/** The café from inside. The two walls near the camera are left out. */
+export function buildCafeRoom(stage: Stage, { board, cups }: { board: string[]; cups: number }): void {
+  const grain = { pattern: 'grain' } as const
+  stage.place(box([10.4, 0.5, 9.9], 0x9a7452, [0, 0, 0], { pattern: 'planks', scale: 0.55 }), [0, -0.25, -0.25])
+  stage.place(box([10.4, WALL_HEIGHT, 0.2], 0xf1e1c0), [0, WALL_HEIGHT / 2, -5.1])
+  stage.place(box([0.2, WALL_HEIGHT, 9.9], 0xead3a4), [-5.1, WALL_HEIGHT / 2, -0.25])
+  stage.place(box([10.4, 0.16, 0.3], TIMBER, [0, 0, 0], grain), [0, WALL_HEIGHT, -5.1])
+  stage.place(box([0.3, 0.16, 9.9], TIMBER, [0, 0, 0], grain), [-5.1, WALL_HEIGHT, -0.25])
+  stage.place(box([10, 0.18, 0.06], DARK_WOOD), [0, 0.09, -4.97])
+  stage.place(box([0.06, 0.18, 9.4], DARK_WOOD), [-4.97, 0.09, -0.25])
+
+  stage.place(makeFridge(), [-4.2, 0, -4.5])
+  stage.place(makeKitchenCounter(), [0.9, 0, -4.5])
+  stage.place(makeShelf(), [3, 1.95, -4.85])
+  stage.place(windowFrame(1.9, 1.1, 3), [0.2, 1.5, -4.97])
+  stage.place(windowFrame(1.9, 1.3, 3), [-4.97, 1.2, -1.9], Math.PI / 2)
+  stage.place(windowFrame(1.5, 1.3, 2), [-4.97, 1.2, 3.7], Math.PI / 2)
+  stage.place(makeDoor(), [-4.96, 0, 1.9], Math.PI / 2)
+  stage.place(makeBlackboard(board), [-4.94, 1.15, 0.25], Math.PI / 2)
+
+  stage.place(makeWorktable(cups), [0.6, 0, -2])
+  stage.place(makeCounter(), [1.7, 0, 0.6])
+  for (const x of [-0.4, 1.3, 3, 4.6]) stage.place(stool([0, 0, 0]), [x, 0, 1.4])
+  stage.place(makeTable(), [-2.2, 0, 3])
+  stage.place(makeTable(), [2.6, 0, 3])
+  stage.place(makePot(1.3, 0xc67f5d, 0x7c9c5d, [0, 0, 0]), [-4.6, 0, -0.3])
+}
+
+function makeFridge(): THREE.Group {
+  const white = 0xe7ece6
+  return group(
+    box([1.3, 2.2, 0.9], white),
+    box([1.24, 0.75, 0.06], 0xf4f6f0, [0, 1.4, 0.45]),
+    box([1.24, 1.3, 0.06], 0xf4f6f0, [0, 0.06, 0.45]),
+    box([0.07, 0.4, 0.08], 0x8e9a98, [0.48, 1.5, 0.5]),
+    box([0.07, 0.6, 0.08], 0x8e9a98, [0.48, 0.65, 0.5]),
+  )
+}
+
+function makeKitchenCounter(): THREE.Group {
+  const iron = 0x4d5653
+  const counter = group(
+    box([8, 0.92, 0.9], 0x8fa79a, [0, 0, 0], { pattern: 'planks', scale: 0.8 }),
+    box([8.1, 0.1, 1], 0xcfc4ae, [0, 0.92, 0]),
+    box([1.5, 0.05, 0.8], iron, [-2.4, 1.02, 0]),
+    box([1.3, 0.55, 0.05], iron, [-2.4, 0.25, 0.45]),
+    box([1.1, 0.04, 0.6], 0x9fb0b0, [0.2, 1.02, 0]),
+    rod(0.03, 0.03, 0.4, 0x8e9a98, [0.2, 1.02, -0.32]),
+    box([0.05, 0.05, 0.3], 0x8e9a98, [0.2, 1.4, -0.2]),
+  )
+  counter.add(rod(0.26, 0.24, 0.3, 0xc67f5d, [-2.75, 1.07, 0]), rod(0.28, 0.28, 0.04, 0xa4604c, [-2.75, 1.37, 0]), ball(0.05, DARK_WOOD, [-2.75, 1.45, 0]))
+  counter.add(rod(0.2, 0.16, 0.18, 0x6d8fa8, [-2.05, 1.07, 0.05]), box([0.4, 0.04, 0.05], DARK_WOOD, [-1.7, 1.18, 0.05]))
+  counter.add(box([0.36, 0.5, 0.3], 0xb98457, [2, 1.02, 0], { pattern: 'grain' }), box([0.36, 0.5, 0.3], 0xe0b354, [2.45, 1.02, 0.05]))
+  return counter
+}
+
+function makeShelf(): THREE.Group {
+  const shelf = group(box([2.8, 0.08, 0.36], TIMBER, [0, 0, 0], { pattern: 'grain' }))
+  const jars = [0xc67f5d, 0x7f97a0, 0xe0b354, 0x5f8f70, 0xb9696b, 0xe9c07f]
+  jars.forEach((color, i) => shelf.add(rod(0.13, 0.13, 0.3, color, [(i - 2.5) * 0.44, 0.08, 0]), rod(0.1, 0.1, 0.06, DARK_WOOD, [(i - 2.5) * 0.44, 0.38, 0])))
+  return shelf
+}
+
+function makeDoor(): THREE.Group {
+  return group(
+    box([1.3, 2.35, 0.08], DARK_WOOD),
+    box([1.08, 2.2, 0.1], 0x5f8f70, [0, 0, 0.02], { pattern: 'planks', scale: 0.27 }),
+    box([0.7, 0.8, 0.1], 0xf3d38b, [0, 1.15, 0.05]),
+    box([0.05, 0.8, 0.1], DARK_WOOD, [0, 1.15, 0.08]),
+    ball(0.055, 0xd8a24a, [0.42, 1, 0.12]),
+  )
+}
+
+/** Dark letters on cream, because the ink is always dark. */
+function makeBlackboard(lines: string[]): THREE.Group {
+  return group(
+    box([1.15, 1.35, 0.06], DARK_WOOD),
+    part(new THREE.PlaneGeometry(1, 1.2), SIGN, [0, 0.675, 0.04], { drawing: lettering(lines, 400, 480, 88) }),
+  )
+}
+
+/** The counter between the kitchen and the customers. */
+function makeCounter(): THREE.Group {
+  const counter = group(
+    box([6.4, COUNTER_TOP - 0.1, 0.6], 0xb98457, [0, 0, 0], { pattern: 'planks', scale: 0.5 }),
+    box([6.6, 0.1, 0.8], TIMBER, [0, COUNTER_TOP - 0.1, 0], { pattern: 'grain' }),
+  )
+  for (const x of [-0.6, 0, 2.2]) {
+    const cup = makeCup()
+    cup.position.set(x, COUNTER_TOP, 0.1)
+    counter.add(cup)
+  }
+  const iron = 0x4d5653
+  counter.add(rod(0.13, 0.17, 0.26, 0xb98457, [1.2, COUNTER_TOP, 0]), rod(0.17, 0.1, 0.16, iron, [1.2, COUNTER_TOP + 0.26, 0]), box([0.34, 0.03, 0.05], iron, [1.3, COUNTER_TOP + 0.45, 0]))
+  return counter
+}
+
+function makeWorktable(cups: number): THREE.Group {
+  const table = group(box([2.8, 0.1, 2.4], 0xd9b98a, [0, 0.8, 0], { pattern: 'grain' }))
+  for (const x of [-1.25, 1.25]) for (const z of [-1.05, 1.05]) table.add(box([0.14, 0.8, 0.14], TIMBER, [x, 0, z]))
+  const across = 10
+  const shapes = Array.from({ length: cups }, (_, i) => {
+    const down = Math.ceil(cups / across)
+    return new THREE.CylinderGeometry(0.1, 0.075, 0.17, 14).translate(((i % across) - (across - 1) / 2) * 0.26, 0.985, (Math.floor(i / across) - (down - 1) / 2) * 0.225)
+  })
+  if (shapes.length) table.add(part(mergeGeometries(shapes), CREAM))
+  return table
+}
+
+/** A sheet of paper on the counter, facing the camera. */
+export function makePaper(): THREE.Group {
+  const sheet = box([0.5, 0.62, 0.02], 0xfffdf6)
+  sheet.rotation.x = -0.75
+  return group(sheet)
+}

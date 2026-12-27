@@ -2,6 +2,8 @@ export interface Line {
   /** Left out for narration. */
   speaker?: string
   text: string
+  /** The same line in kana, or partly, for a kanji that VOICEVOX misreads. */
+  say?: string
   /** Words in each numbered phrase, as keys of content/words.json. */
   words: string[]
   english: string

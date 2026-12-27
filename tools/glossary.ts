@@ -2,6 +2,7 @@
  * Copies the meanings of the game's words out of JMdict. Run it with "npm run glossary".
  * It downloads the newest dictionary each time, because the licence asks for regular updates.
  * To reuse a dictionary already on disk: node tools/glossary.ts <jmdict-eng.json>
+ * For a story in another folder: CONTENT=private/story npm run glossary
  *
  * content/words.json picks the entry and the sense by hand. The same spelling can be many
  * words (は is also "tooth"), so an automatic lookup would show wrong meanings.
@@ -9,12 +10,13 @@
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import choices from '../content/words.json' with { type: 'json' }
+import { join, resolve } from 'node:path'
 import type { Meaning } from '../src/meaning.ts'
 
 const LATEST = 'https://api.github.com/repos/scriptin/jmdict-simplified/releases/latest'
 const MAX_GLOSSES = 3
+const content = resolve(process.env.CONTENT ?? 'content')
+const choices: Record<string, { entry: string; sense: number }> = JSON.parse(readFileSync(join(content, 'words.json'), 'utf8'))
 
 interface Entry {
   id: string
@@ -57,7 +59,7 @@ function meaningOf(key: string, entry: Entry | undefined, senseNumber: number): 
   const forms = [...(entry?.kanji ?? []), ...(entry?.kana ?? [])].map(({ text }) => text)
   const sense = entry?.sense[senseNumber - 1]
   if (!entry || !sense || !forms.includes(spelling)) {
-    throw new Error(`content/words.json: "${key}" does not match its JMdict entry and sense`)
+    throw new Error(`words.json: "${key}" does not match its JMdict entry and sense`)
   }
   return {
     ...(/\p{Script=Han}/u.test(spelling) && { reading: entry.kana[0]!.text }),
@@ -79,5 +81,5 @@ const glossary = {
   dictionaryDate: dictionary.dictDate,
   words,
 }
-writeFileSync(new URL('../content/glossary.json', import.meta.url), `${JSON.stringify(glossary, null, 2)}\n`)
+writeFileSync(join(content, 'glossary.json'), `${JSON.stringify(glossary, null, 2)}\n`)
 console.log(`${Object.keys(words).length} words from JMdict ${dictionary.dictDate}`)

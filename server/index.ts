@@ -12,6 +12,10 @@ if (!existsSync(gameFiles)) {
 
 const app = new Hono()
 app.get('/healthz', (c) => c.text('ok'))
+// A story folder can be mounted next to the server. Without one, the game shows the town.
+const appFolder = fileURLToPath(new URL('..', import.meta.url))
+if (existsSync(`${appFolder}/story/story.json`)) app.use('/story/*', serveStatic({ root: appFolder }))
+else app.get('/story/story.json', (c) => c.body(null, 204))
 app.use('*', serveStatic({ root: gameFiles }))
 
 // Only this Mac can connect by default. The container sets HOST=0.0.0.0.

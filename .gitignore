@@ -1,4 +1,5 @@
 private/
+compose.override.yaml
 .venv/
 __pycache__/
 node_modules/

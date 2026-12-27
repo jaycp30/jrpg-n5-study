@@ -1,8 +1,9 @@
-import { readdirSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { allLines, type Conversation } from '../src/conversation.ts'
+import { allLines } from '../src/conversation.ts'
 import { parseFurigana } from '../src/furigana.ts'
 import { parsePhrases } from '../src/phrases.ts'
+import { contentFolders, conversationsIn } from './folders.ts'
 
 const MAX_NEW_KANJI_PER_LINE = 2
 const PHRASE_COLOURS = 4
@@ -10,12 +11,12 @@ const KANJI = /\p{Script=Han}/gu
 const phraseIds = (markup: string) => [...new Set(parsePhrases(markup).flatMap(({ id }) => id ?? []))].sort()
 const kanjiIn = (text: string) => text.match(KANJI) ?? []
 
-const dialogueFolder = new URL('../content/dialogue/', import.meta.url)
+const conversations = contentFolders.flatMap((folder) => conversationsIn(folder).map((one) => ({ ...one, folder })))
 const wordList = readFileSync(new URL('../content/novel-words.csv', import.meta.url), 'utf8')
 const novelKanji = new Set(kanjiIn(wordList))
 
-describe.each(readdirSync(dialogueFolder))('%s', (file) => {
-  const lines = allLines(JSON.parse(readFileSync(new URL(file, dialogueFolder), 'utf8')) as Conversation)
+describe.each(conversations)('$folder/$name', ({ conversation }) => {
+  const lines = allLines(conversation)
   const parsed = lines.map((line) => parsePhrases(line.text).flatMap(({ markup }) => parseFurigana(markup)))
 
   it('gives every kanji a reading written in kana', () => {

@@ -1,15 +1,12 @@
-import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { allLines, type Conversation } from '../src/conversation.ts'
+import { allLines } from '../src/conversation.ts'
 import { parsePhrases } from '../src/phrases.ts'
+import { contentFolders, conversationsIn, readJson } from './folders.ts'
 
-const read = (path: string) => JSON.parse(readFileSync(new URL(`../content/${path}`, import.meta.url), 'utf8'))
-const chosen = Object.keys(read('words.json'))
-const files = readdirSync(new URL('../content/dialogue/', import.meta.url))
-const conversations: Conversation[] = files.map((file) => read(`dialogue/${file}`))
-const lines = conversations.flatMap(allLines)
+describe.each(contentFolders)('word meanings in %s', (folder) => {
+  const chosen = Object.keys(readJson(folder, 'words.json'))
+  const lines = conversationsIn(folder).flatMap(({ conversation }) => allLines(conversation))
 
-describe('word meanings', () => {
   it('has one list of words for every phrase', () => {
     for (const { text, words } of lines) {
       const phrases = parsePhrases(text).filter(({ id }) => id !== undefined)
@@ -23,6 +20,6 @@ describe('word meanings', () => {
   })
 
   it('has a meaning for every chosen word (fix with "npm run glossary")', () => {
-    expect(Object.keys(read('glossary.json').words)).toEqual(chosen)
+    expect(Object.keys(readJson(folder, 'glossary.json').words)).toEqual(chosen)
   })
 })

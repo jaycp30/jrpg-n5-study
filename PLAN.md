@@ -59,7 +59,7 @@ Run it: `docker compose up --build --wait -d`, then open <http://127.0.0.1:8080>
 - Done 2026-12-26: click a phrase for the meaning of each word in it, from JMdict (CC BY-SA 4.0)
 - Approved 2026-12-26: downloading the VOICEVOX image (about 2 GB) and a dictionary once its licence is checked
 
-After editing a line, run `npm run voices` (needs Docker and `ffmpeg`). It makes only the missing audio and stops if VOICEVOX reads a kanji differently from the furigana. If `novel-words.csv` changes, run `npm run kanji`.
+After editing a line, run `npm run voices` (needs Docker and `ffmpeg`). It makes only the missing audio and stops if VOICEVOX reads a kanji differently from the furigana. If the furigana is right, add `say` to the line with that word in kana. If `novel-words.csv` changes, run `npm run kanji`.
 
 Words for each phrase are listed under `words` in the dialogue file. `content/words.json` picks the JMdict entry and sense for each one by hand, because the same spelling can be many words. After adding a word, and about once a month once the game is online, run `npm run glossary`; the licence requires the data to be kept up to date.
 
@@ -79,6 +79,13 @@ Ideas borrowed from the visual novel notes in [Claude Code Game Studios](https:/
 
 Each choice needs at least two replies that fit, and every reply starts with a わたし line. English stays hidden on the choices, so they have to be read in Japanese.
 
+### Phase 3c: a story you walk through (first scene built 2026-12-26)
+- A café from inside, a player who walks (click, tap or arrow keys), and conversations that start on arrival
+- The game plays a story folder mounted at `/app/story`, or the town when there is none. `?town` always shows the town
+- A story folder holds `story.json`, `dialogue/`, `words.json` and `glossary.json`, plus `voices.json` and `voice/` once it is voiced
+- A private story lives in `private/story` and is mounted by the ignored `compose.override.yaml`, so it never enters the repo or the image
+- `CONTENT=private/story npm run voices` (or `glossary`) makes its files; the tests check that folder too
+
 ### Phase 4: AI
 - `/api` routes: NPC reply, correction, explanation
 - An eval of about 30 sentences with planted mistakes, including correct ones that must be left alone
@@ -88,6 +95,9 @@ Each choice needs at least two replies that fit, and every reply starts with a �
 - Terraform: ECR, ECS Express Mode (ARM64), IAM roles, Cognito, budget alarm
 - GitHub Actions signs in to AWS without stored keys
 - "Off" means deleting the service
+
+### Last phase: better graphics
+- Decided 2026-12-26: the current look is good enough for v0.1.0 and gets improved at the end
 
 ## Open
 

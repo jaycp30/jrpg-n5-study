@@ -11,14 +11,14 @@ interface Look {
   id?: number
 }
 
-const SIGN = 0xf7ecd2
-const CREAM = 0xf6ecd4
-const TIMBER = 0x8c6145
-const DARK_WOOD = 0x6b4836
+export const SIGN = 0xf7ecd2
+export const CREAM = 0xf6ecd4
+export const TIMBER = 0x8c6145
+export const DARK_WOOD = 0x6b4836
 const LEAF = 0x7f9f62
 const GLASS = 0x9fc4c4
 
-function part(geometry: THREE.BufferGeometry, color: number, position: Vector = [0, 0, 0], look: Look = {}): THREE.Mesh {
+export function part(geometry: THREE.BufferGeometry, color: number, position: Vector = [0, 0, 0], look: Look = {}): THREE.Mesh {
   const mesh = new THREE.Mesh(geometry, paint({ color, ...look }))
   mesh.position.set(...position)
   mesh.castShadow = true
@@ -30,13 +30,13 @@ function part(geometry: THREE.BufferGeometry, color: number, position: Vector = 
 export const box = (size: Vector, color: number, [x, y, z]: Vector = [0, 0, 0], look?: Look) =>
   part(new THREE.BoxGeometry(...size), color, [x, y + size[1] / 2, z], look)
 
-const rod = (top: number, bottom: number, height: number, color: number, [x, y, z]: Vector = [0, 0, 0], look?: Look) =>
+export const rod = (top: number, bottom: number, height: number, color: number, [x, y, z]: Vector = [0, 0, 0], look?: Look) =>
   part(new THREE.CylinderGeometry(top, bottom, height, 28), color, [x, y + height / 2, z], look)
 
-const ball = (radius: number, color: number, position: Vector, look?: Look) =>
+export const ball = (radius: number, color: number, position: Vector, look?: Look) =>
   part(new THREE.SphereGeometry(radius, 32, 24), color, position, look)
 
-function group(...children: THREE.Object3D[]): THREE.Group {
+export function group(...children: THREE.Object3D[]): THREE.Group {
   const result = new THREE.Group()
   result.add(...children)
   return result
@@ -62,7 +62,7 @@ function bush(radius: number, position: Vector, color = LEAF, id = nextId()): TH
 }
 
 /** Text drawn on a sign or a menu board. */
-function lettering(lines: string[], width: number, height: number, size: number): THREE.CanvasTexture {
+export function lettering(lines: string[], width: number, height: number, size: number): THREE.CanvasTexture {
   const canvas = document.createElement('canvas')
   canvas.width = width
   canvas.height = height
@@ -79,7 +79,7 @@ function lettering(lines: string[], width: number, height: number, size: number)
   return texture
 }
 
-function windowFrame(width: number, height: number, panes: number): THREE.Group {
+export function windowFrame(width: number, height: number, panes: number): THREE.Group {
   const frame = group(
     box([width, height, 0.06], GLASS),
     box([width + 0.2, 0.1, 0.16], TIMBER, [0, -0.1, 0.02]),
@@ -317,12 +317,12 @@ export function makeCrate(): THREE.Mesh {
   return box([0.62, 0.5, 0.5], 0xb98457, [0, 0, 0], { pattern: 'planks', scale: 0.16 })
 }
 
-function makeCup(): THREE.Group {
+export function makeCup(): THREE.Group {
   const handle = part(new THREE.TorusGeometry(0.055, 0.016, 10, 20), 0xfdf6e6, [0.13, 0.09, 0])
   return group(rod(0.17, 0.17, 0.02, 0xfdf6e6), rod(0.11, 0.075, 0.15, 0xfdf6e6, [0, 0.02, 0]), rod(0.09, 0.09, 0.01, 0x6a4330, [0, 0.166, 0]), handle)
 }
 
-function stool([x, y, z]: Vector): THREE.Group {
+export function stool([x, y, z]: Vector): THREE.Group {
   const seat = group(rod(0.27, 0.27, 0.08, 0xb98457, [0, 0.46, 0], { pattern: 'grain' }))
   for (const angle of [0.6, 2.7, 4.8]) {
     const leg = rod(0.03, 0.03, 0.5, DARK_WOOD, [Math.cos(angle) * 0.17, -0.02, Math.sin(angle) * 0.17])
@@ -389,14 +389,14 @@ function onFace(x: number, y: number, width: number, height: number, color: numb
   return part(geometry, color, [0, 0, 0], look)
 }
 
-interface Appearance {
+export interface Appearance {
   clothes: number
   apron?: number
   hair: number
-  hairStyle: 'bob' | 'long' | 'buns' | 'short'
+  hairStyle: 'bob' | 'long' | 'buns' | 'short' | 'cropped' | 'ponytail'
   moustache?: boolean
   /** Held in both hands. The origin is the bottom, in the middle. */
-  holding: THREE.Object3D
+  holding?: THREE.Object3D
 }
 
 const SKIN = 0xf6d3b1
@@ -406,7 +406,7 @@ const lathe = (outline: [number, number][], ...angles: [start: number, length: n
   new THREE.LatheGeometry(outline.map(([x, y]) => new THREE.Vector2(x, y)), 32, ...angles)
 
 /** A person facing +z, about 1.9 tall. */
-function makePerson({ clothes, apron, hair, hairStyle, moustache = false, holding }: Appearance): THREE.Group {
+export function makePerson({ clothes, apron, hair, hairStyle, moustache = false, holding }: Appearance): THREE.Group {
   const person = group(
     part(lathe([[0.3, 0.32], [0.29, 0.5], [0.23, 0.8], [0.2, 1.02], [0.1, 1.12], [0, 1.13]]), clothes),
     rod(0.09, 0.1, 0.12, SKIN, [0, 1.04, 0]),
@@ -425,13 +425,16 @@ function makePerson({ clothes, apron, hair, hairStyle, moustache = false, holdin
       part(new THREE.SphereGeometry(0.11, 20, 14).scale(0.9, 0.6, 1.35), DARK_WOOD, [side * 0.12, 0.06, 0.04]),
     )
   }
-  holding.position.set(0, 0.79, 0.48)
+  if (holding) {
+    holding.position.set(0, 0.79, 0.48)
+    person.add(holding)
+  }
 
   const head = makeHead(hair, hairStyle, moustache)
   head.position.y = 1.4
   // Leans back a little, because the camera looks down.
   head.rotation.x = -0.24
-  person.add(holding, head)
+  person.add(head)
   return person
 }
 
@@ -462,6 +465,14 @@ function makeHead(hair: number, hairStyle: Appearance['hairStyle'], moustache: b
     }
   }
   if (hairStyle === 'long') head.add(part(new THREE.SphereGeometry(0.36, 28, 20).scale(1, 1.5, 0.6), hair, [0, -0.2, -0.2], { id: hairId }))
+  if (hairStyle === 'ponytail') {
+    const tail = part(new THREE.CapsuleGeometry(0.12, 0.34, 8, 16), hair, [0.16, 0.02, -0.5], { id: nextId() })
+    tail.rotation.set(0.35, 0, -0.3)
+    head.add(tail)
+  }
+  if (hairStyle === 'cropped') {
+    for (const side of [-1, 1]) head.add(part(new THREE.SphereGeometry(0.1, 16, 12).scale(0.6, 1.2, 1), hair, [side * 0.35, 0.02, 0], { id: hairId }))
+  }
   if (hairStyle === 'short') return head
 
   const locks: [x: number, y: number, z: number, size: number, tilt: number][] = [[-0.19, 0.23, 0.2, 0.14, 0.55], [0.01, 0.27, 0.23, 0.15, 0.1], [0.2, 0.22, 0.2, 0.14, -0.6]]

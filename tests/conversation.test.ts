@@ -1,6 +1,6 @@
-import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { allLines, isChoice, Story, type Choice, type Conversation, type Line } from '../src/conversation.ts'
+import { contentFolders, conversationsIn, readJson } from './folders.ts'
 
 const line = (text: string): Line => ({ text, words: [], english: '' })
 const choice: Choice = {
@@ -50,10 +50,10 @@ describe('a conversation with a choice', () => {
   })
 })
 
-const folder = new URL('../content/dialogue/', import.meta.url)
+const conversations = contentFolders.flatMap((folder) => conversationsIn(folder).map((one) => ({ ...one, folder })))
 
-describe.each(readdirSync(folder))('choices in %s', (file) => {
-  const { lines }: Conversation = JSON.parse(readFileSync(new URL(file, folder), 'utf8'))
+describe.each(conversations)('choices in $folder/$name', ({ folder, conversation: { lines } }) => {
+  const player = folder === 'content' ? 'わたし' : readJson(folder, 'story.json').player.name
 
   it('follow a line, offer a way forward, and are the same length', () => {
     lines.forEach((step, index) => {
@@ -62,7 +62,7 @@ describe.each(readdirSync(folder))('choices in %s', (file) => {
       expect(isChoice(lines[index - 1]!)).toBe(false)
       expect(step.replies.filter(({ again }) => !again).length).toBeGreaterThanOrEqual(2)
       expect(new Set(step.replies.map((reply) => reply.lines.length)).size).toBe(1)
-      for (const reply of step.replies) expect(reply.lines[0]!.speaker).toBe('わたし')
+      for (const reply of step.replies) expect(reply.lines[0]!.speaker).toBe(player)
     })
   })
 })

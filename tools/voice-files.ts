@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto'
-import voices from '../content/voices.json' with { type: 'json' }
 import type { Line } from '../src/conversation.ts'
 import { toKana, toPlainText } from '../src/phrases.ts'
+
+export type Voices = Record<string, Pick<VoiceJob, 'character' | 'style' | 'volume'>>
 
 export interface VoiceJob {
   file: string
@@ -22,12 +23,12 @@ const furiganaToKatakana = (markup: string) =>
 const withoutSpaces = (text: string) => text.replaceAll(' ', '')
 
 /** Describes the audio a line needs. The hash changes the file name when the text or voice changes. */
-export function voiceJob(line: Line, index: number): VoiceJob {
+export function voiceJob(voices: Voices, line: Line, index: number): VoiceJob {
   const speaker = line.speaker ?? 'narration'
-  const voice = (voices as Record<string, Pick<VoiceJob, 'character' | 'style' | 'volume'>>)[speaker]
-  if (!voice) throw new Error(`No voice for "${speaker}" in content/voices.json`)
+  const voice = voices[speaker]
+  if (!voice) throw new Error(`No voice for "${speaker}" in voices.json`)
 
-  const text = withoutSpaces(toPlainText(line.text))
+  const text = withoutSpaces(line.say ?? toPlainText(line.text))
   const kana = withoutSpaces(toKana(line.text))
   const katakana = withoutSpaces(toKana(furiganaToKatakana(line.text)))
   const parts = [voice.character, voice.style, text, kana, ...(voice.volume ? [voice.volume] : [])]

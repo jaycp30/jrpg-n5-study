@@ -5,38 +5,127 @@ import blankNotice from '../content/dialogue/blank-notice.json'
 import cafe from '../content/dialogue/cafe.json'
 import stationery from '../content/dialogue/stationery.json'
 import sweets from '../content/dialogue/sweets.json'
-import voices from '../content/voices.json'
+import townGlossary from '../content/glossary.json'
+import townVoices from '../content/voices.json'
+import { buildCafeRoom, CAFE_ROOM, makePaper, WHOLE_ROOM } from './cafe-room.ts'
 import type { Conversation } from './conversation.ts'
 import { DialogueBox, find } from './dialogue.ts'
+import { makePerson, type Vector } from './models.ts'
+import { renderPlain } from './phrases.ts'
 import { KanjiProgress } from './progress.ts'
-import { TownScene } from './scene.ts'
+import { Stage } from './stage.ts'
+import { loadStory, type LoadedStory, type PersonLook } from './story.ts'
+import { buildTown, SQUARE } from './town.ts'
 import { VoicePlayer, voicesFor } from './voice.ts'
 
-const conversations: Record<string, Conversation> = { 'blank-notice': blankNotice, stationery, sweets, cafe }
-
+const canvas = find<HTMLCanvasElement>(document, '#scene')
 const places = find(document, '#places')
+const card = find(document, '#card')
 const progress = new KanjiProgress(find(document, '#kanji-met'))
-let talkingTo = ''
 
-const dialogue = new DialogueBox(find(document, '#dialogue'), new VoicePlayer(), {
+const story = new URLSearchParams(location.search).has('town') ? undefined : await loadStory()
+
+// The signs are drawn with this font, so it has to be ready first.
+const signs = `カフェぶんぼうぐおかしコーヒーちゃケーキ${story?.board.join('') ?? ''}`
+await document.fonts.load('600 1em "Klee One"', signs).catch((error) => console.warn('Sign font missing', error))
+
+let afterTalking = () => {}
+const dialogue = new DialogueBox(find(document, '#dialogue'), new VoicePlayer(), story?.glossary ?? townGlossary.words, {
   onRead: (text) => progress.add(text),
-  onClose: () => {
-    places.hidden = false
-    scene.focus()
-    find(places, `[data-person="${talkingTo}"]`).focus()
-  },
+  onClose: () => afterTalking(),
 })
+if (story) playStory(story)
+else playTown()
 
-// The shop signs are drawn with this font, so it has to be ready first.
-await document.fonts.load('600 1em "Klee One"', 'カフェぶんぼうぐおかしコーヒーちゃケーキ').catch((error) => console.warn('Sign font missing', error))
-const scene = new TownScene(find<HTMLCanvasElement>(document, '#scene'), startTalking)
+function playTown(): void {
+  const conversations: Record<string, Conversation> = { 'blank-notice': blankNotice, stationery, sweets, cafe }
+  const buttons = [...places.querySelectorAll<HTMLButtonElement>('[data-person]')]
+  const stage = new Stage(canvas, SQUARE, (person) => {
+    if (dialogue.isOpen) return
+    places.hidden = true
+    stage.offer()
+    stage.focus(person)
+    afterTalking = () => {
+      places.hidden = false
+      stage.offer(...Object.keys(conversations))
+      stage.focus()
+      buttons.find((button) => button.dataset.person === person)!.focus()
+    }
+    dialogue.open(conversations[person]!, voicesFor(person))
+  })
+  buildTown(stage)
+  stage.offer(...Object.keys(conversations))
+  for (const button of buttons) button.addEventListener('click', () => stage.goTo(button.dataset.person!))
+}
 
-function startTalking(person: string): void {
-  if (dialogue.isOpen) return
-  talkingTo = person
+function playStory({ episode, title, titleEnglish, board, cups, player, spots, steps, conversations, voices }: LoadedStory): void {
+  let step = -1
+  const stage = new Stage(canvas, WHOLE_ROOM, (spot) => talk(spot))
+  buildCafeRoom(stage, { board, cups })
+  for (const [name, { look, at, height = 0, turn, stand }] of Object.entries(spots)) {
+    const position: Vector = [at.x, height, at.z]
+    stage.addSpot(name, look ? makePerson(toAppearance(look)) : makePaper(), position, { turn, stand, markerHeight: look ? 2.45 : 1.15 })
+  }
+  const people = Object.values(spots).filter(({ look }) => look).map(({ at }) => ({ ...at, width: 0.6, depth: 0.6 }))
+  stage.addPlayer(makePerson(toAppearance(player.look)), player.at, { ...CAFE_ROOM, blocked: [...CAFE_ROOM.blocked, ...people] })
+  stage.offer()
+  stage.hold(true)
+
+  const goButton = document.createElement('button')
+  goButton.type = 'button'
+  goButton.addEventListener('click', () => stage.goTo(steps[step]!.at!))
+  places.replaceChildren(goButton)
   places.hidden = true
-  scene.focus(person)
-  dialogue.open(conversations[person]!, voicesFor(person))
+
+  function talk(spot?: string): void {
+    const { conversation } = steps[step]!
+    places.hidden = true
+    stage.offer()
+    stage.hold(true)
+    if (spot) stage.focus(spot)
+    dialogue.open(conversations[conversation]!, voices[conversation]!)
+  }
+
+  function nextStep(): void {
+    step += 1
+    stage.focus()
+    const next = steps[step]
+    if (!next) {
+      showCard({ small: `${episode}『${title}』`, title: 'つづく', english: 'To be continued', button: 'もういちど', onClick: () => location.reload() })
+      return
+    }
+    if (next.at === undefined) {
+      talk()
+      return
+    }
+    goButton.replaceChildren(renderPlain(spots[next.at]!.label))
+    places.hidden = false
+    stage.offer(next.at)
+    stage.hold(false)
+    goButton.focus()
+  }
+
+  afterTalking = nextStep
+  showCard({ small: episode, title, english: titleEnglish, button: 'はじめる', onClick: nextStep })
+}
+
+function toAppearance({ clothes, apron, hair, hairStyle }: PersonLook) {
+  const color = (hex: string) => Number.parseInt(hex.slice(1), 16)
+  return { clothes: color(clothes), hair: color(hair), hairStyle, ...(apron && { apron: color(apron) }) }
+}
+
+function showCard({ small, title, english, button, onClick }: { small: string; title: string; english: string; button: string; onClick: () => void }): void {
+  find(card, '.episode').replaceChildren(renderPlain(small))
+  find(card, 'h1').replaceChildren(renderPlain(title))
+  find(card, '.card-english').textContent = english
+  const start = find<HTMLButtonElement>(card, 'button')
+  start.textContent = button
+  start.onclick = () => {
+    card.hidden = true
+    onClick()
+  }
+  card.hidden = false
+  start.focus()
 }
 
 /** Sets a class on the body for the styles, and remembers the choice. */
@@ -55,10 +144,6 @@ function setUpSwitch(id: string, onByDefault: boolean, onChange?: (on: boolean) 
   })
 }
 
-for (const button of places.querySelectorAll<HTMLButtonElement>('[data-person]')) {
-  button.addEventListener('click', () => startTalking(button.dataset.person!))
-}
-
 setUpSwitch('furigana', true)
 setUpSwitch('english', false)
 setUpSwitch('listen-first', false, (on) => (dialogue.listenFirst = on))
@@ -68,8 +153,8 @@ setUpSwitch('sound', true, (on) => {
   for (const id of ['listen-first', 'dictation']) find<HTMLInputElement>(document, `#${id}`).disabled = !on
 })
 
-const characters = new Set(Object.values(voices).map(({ character }) => `VOICEVOX:${character}`))
-find(document, '.credit').textContent = `こえ　${[...characters].join('　')}`
+const characters = new Set(story ? story.characters : Object.values(townVoices).map(({ character }) => character))
+if (characters.size) find(document, '.credit').textContent = `こえ　${[...characters].map((name) => `VOICEVOX:${name}`).join('　')}`
 
 const handlesEnter = (target: EventTarget | null) =>
   target instanceof HTMLButtonElement || (target instanceof HTMLInputElement && target.type === 'text')

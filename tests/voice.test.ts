@@ -1,15 +1,19 @@
-import { readdirSync, readFileSync } from 'node:fs'
-import { basename } from 'node:path'
+import { existsSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { allLines, type Conversation } from '../src/conversation.ts'
+import { allLines } from '../src/conversation.ts'
 import { voiceJob } from '../tools/voice-files.ts'
+import { contentFolders, conversationsIn, readJson } from './folders.ts'
 
-const content = new URL('../content/', import.meta.url)
+// A story can be played before it has any voices.
+const conversations = contentFolders
+  .filter((folder) => existsSync(join(folder, 'voice')))
+  .flatMap((folder) => conversationsIn(folder).map((one) => ({ ...one, folder })))
 
-describe.each(readdirSync(new URL('dialogue/', content)))('voices for %s', (file) => {
+describe.each(conversations)('voices for $folder/$name', ({ folder, name, conversation }) => {
   it('has current audio for every line and nothing left over (fix with "npm run voices")', () => {
-    const conversation: Conversation = JSON.parse(readFileSync(new URL(`dialogue/${file}`, content), 'utf8'))
-    const audio = readdirSync(new URL(`voice/${basename(file, '.json')}/`, content))
-    expect(audio.sort()).toEqual(allLines(conversation).map((line, index) => voiceJob(line, index).file))
+    const voices = readJson(folder, 'voices.json')
+    const audio = readdirSync(join(folder, 'voice', name))
+    expect(audio.sort()).toEqual(allLines(conversation).map((line, index) => voiceJob(voices, line, index).file))
   })
 })
