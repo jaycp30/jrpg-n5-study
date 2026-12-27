@@ -7,14 +7,14 @@ import stationery from '../content/dialogue/stationery.json'
 import sweets from '../content/dialogue/sweets.json'
 import townGlossary from '../content/glossary.json'
 import townVoices from '../content/voices.json'
-import { buildCafeRoom, CAFE_ROOM, makePaper, WHOLE_ROOM } from './cafe-room.ts'
+import { buildCafeRoom, CAFE_ROOM, makePaper, makeSmoke, WHOLE_ROOM } from './cafe-room.ts'
 import type { Conversation } from './conversation.ts'
 import { DialogueBox, find } from './dialogue.ts'
 import { makePerson, type Vector } from './models.ts'
 import { renderPlain } from './phrases.ts'
 import { KanjiProgress } from './progress.ts'
 import { Stage } from './stage.ts'
-import { loadStory, type LoadedStory, type PersonLook } from './story.ts'
+import { loadStory, type LoadedStory, type PersonLook, type StoryScene } from './story.ts'
 import { buildTown, SQUARE } from './town.ts'
 import { VoicePlayer, voicesFor } from './voice.ts'
 
@@ -26,7 +26,7 @@ const progress = new KanjiProgress(find(document, '#kanji-met'))
 const story = new URLSearchParams(location.search).has('town') ? undefined : await loadStory()
 
 // The signs are drawn with this font, so it has to be ready first.
-const signs = `カフェぶんぼうぐおかしコーヒーちゃケーキ${story?.board.join('') ?? ''}`
+const signs = `カフェぶんぼうぐおかしコーヒーちゃケーキ${story?.scenes.flatMap(({ board }) => board).join('') ?? ''}`
 await document.fonts.load('600 1em "Klee One"', signs).catch((error) => console.warn('Sign font missing', error))
 
 let afterTalking = () => {}
@@ -58,27 +58,39 @@ function playTown(): void {
   for (const button of buttons) button.addEventListener('click', () => stage.goTo(button.dataset.person!))
 }
 
-function playStory({ episode, title, titleEnglish, board, cups, player, spots, steps, conversations, voices }: LoadedStory): void {
+function playStory({ episode, title, titleEnglish, player, scenes, conversations, voices }: LoadedStory): void {
+  let scene = scenes[0]!
   let step = -1
   const stage = new Stage(canvas, WHOLE_ROOM, (spot) => talk(spot))
-  buildCafeRoom(stage, { board, cups })
-  for (const [name, { look, at, height = 0, turn, stand }] of Object.entries(spots)) {
-    const position: Vector = [at.x, height, at.z]
-    stage.addSpot(name, look ? makePerson(toAppearance(look)) : makePaper(), position, { turn, stand, markerHeight: look ? 2.45 : 1.15 })
-  }
-  const people = Object.values(spots).filter(({ look }) => look).map(({ at }) => ({ ...at, width: 0.6, depth: 0.6 }))
-  stage.addPlayer(makePerson(toAppearance(player.look)), player.at, { ...CAFE_ROOM, blocked: [...CAFE_ROOM.blocked, ...people] })
-  stage.offer()
-  stage.hold(true)
-
   const goButton = document.createElement('button')
   goButton.type = 'button'
-  goButton.addEventListener('click', () => stage.goTo(steps[step]!.at!))
+  goButton.addEventListener('click', () => stage.goTo(scene.steps[step]!.at!))
   places.replaceChildren(goButton)
   places.hidden = true
 
+  function setScene(): void {
+    stage.clear()
+    buildCafeRoom(stage, scene)
+    for (const [name, { look, thing, at, height = 0, turn, stand }] of Object.entries(scene.spots)) {
+      const object = look ? makePerson(toAppearance(look)) : thing === 'smoke' ? makeSmoke() : makePaper()
+      const position: Vector = [at.x, height, at.z]
+      stage.addSpot(name, object, position, { turn, stand, markerHeight: look ? 2.45 : 1.15 })
+    }
+    const people = Object.values(scene.spots).filter(({ look }) => look).map(({ at }) => ({ ...at, width: 0.6, depth: 0.6 }))
+    stage.addPlayer(makePerson(toAppearance(player.look)), scene.player.at, { ...CAFE_ROOM, blocked: [...CAFE_ROOM.blocked, ...people] }, scene.player.turn)
+    showWhoIsHere()
+    stage.offer()
+    stage.hold(true)
+    stage.focus()
+  }
+
+  function showWhoIsHere(): void {
+    const finished = scene.steps.slice(0, Math.max(0, step)).map(({ conversation }) => conversation)
+    for (const [name, { arrivesAfter }] of Object.entries(scene.spots)) stage.show(name, !arrivesAfter || finished.includes(arrivesAfter))
+  }
+
   function talk(spot?: string): void {
-    const { conversation } = steps[step]!
+    const { conversation } = scene.steps[step]!
     places.hidden = true
     stage.offer()
     stage.hold(true)
@@ -86,25 +98,45 @@ function playStory({ episode, title, titleEnglish, board, cups, player, spots, s
     dialogue.open(conversations[conversation]!, voices[conversation]!)
   }
 
+  async function changeScene(next: StoryScene): Promise<void> {
+    canvas.classList.add('fading')
+    await new Promise((resolve) => setTimeout(resolve, 700))
+    scene = next
+    step = -1
+    setScene()
+    canvas.classList.remove('fading')
+    await new Promise((resolve) => setTimeout(resolve, 700))
+    nextStep()
+  }
+
   function nextStep(): void {
     step += 1
-    stage.focus()
-    const next = steps[step]
+    const next = scene.steps[step]
     if (!next) {
+      const nextScene = scenes[scenes.indexOf(scene) + 1]
+      if (nextScene) {
+        void changeScene(nextScene)
+        return
+      }
+      stage.focus()
       showCard({ small: `${episode}『${title}』`, title: 'つづく', english: 'To be continued', button: 'もういちど', onClick: () => location.reload() })
       return
     }
-    if (next.at === undefined) {
-      talk()
+    showWhoIsHere()
+    if (next.at === undefined || next.alone) {
+      if (next.at === undefined) stage.focus()
+      talk(next.at)
       return
     }
-    goButton.replaceChildren(renderPlain(spots[next.at]!.label))
+    stage.focus()
+    goButton.replaceChildren(renderPlain(scene.spots[next.at]!.label))
     places.hidden = false
     stage.offer(next.at)
     stage.hold(false)
     goButton.focus()
   }
 
+  setScene()
   afterTalking = nextStep
   showCard({ small: episode, title, english: titleEnglish, button: 'はじめる', onClick: nextStep })
 }

@@ -86,6 +86,11 @@ Each choice needs at least two replies that fit, and every reply starts with a ã
 - A private story lives in `private/story` and is mounted by the ignored `compose.override.yaml`, so it never enters the repo or the image
 - `CONTENT=private/story npm run voices` (or `glossary`) makes its files; the tests check that folder too
 
+### Phase 3d: portraits in conversations (decided 2026-12-27, not built)
+- Two large half-body portraits, the player on the left and the other person on the right, with the box along the bottom and the place still visible behind
+- Not too cutesy and not too anime: adult proportions, ink and watercolour. A few expressions each, which also covers the faces that react
+- Generate nothing before its credits are quoted and approved
+
 ### Phase 4: AI
 - `/api` routes: NPC reply, correction, explanation
 - An eval of about 30 sentences with planted mistakes, including correct ones that must be left alone

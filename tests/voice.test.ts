@@ -5,10 +5,10 @@ import { allLines } from '../src/conversation.ts'
 import { voiceJob } from '../tools/voice-files.ts'
 import { contentFolders, conversationsIn, readJson } from './folders.ts'
 
-// A story can be played before it has any voices.
+// A story can be played before all of it has voices.
 const conversations = contentFolders
-  .filter((folder) => existsSync(join(folder, 'voice')))
   .flatMap((folder) => conversationsIn(folder).map((one) => ({ ...one, folder })))
+  .filter(({ folder, name }) => folder === 'content' || existsSync(join(folder, 'voice', name)))
 
 describe.each(conversations)('voices for $folder/$name', ({ folder, name, conversation }) => {
   it('has current audio for every line and nothing left over (fix with "npm run voices")', () => {

@@ -14,12 +14,26 @@ export interface PersonLook {
 export interface StorySpot {
   /** On the button that walks there. */
   label: string
-  /** A person. Without a look, it is a sheet of paper. */
+  /** A person has a look. Anything else is a thing. */
   look?: PersonLook
+  thing?: 'paper' | 'smoke'
+  /** Out of sight until this conversation is over. */
+  arrivesAfter?: string
   at: Point
   height?: number
   turn?: number
   stand: Point
+}
+
+export interface StoryScene {
+  board: string[]
+  /** On the worktable: how many cups there are, and how many of them hold a pudding. */
+  cups: number
+  filled?: number
+  player: { at: Point; turn?: number }
+  spots: Record<string, StorySpot>
+  /** Played in order. A step without a place starts by itself, and so does one marked alone. */
+  steps: { conversation: string; at?: string; alone?: boolean }[]
 }
 
 /** One episode, read from the folder at /story. It has the same layout as content/, plus story.json. */
@@ -27,13 +41,9 @@ export interface StoryFile {
   episode: string
   title: string
   titleEnglish: string
-  board: string[]
-  cups: number
   /** The name is the speaker of the player's lines. */
-  player: { name: string; look: PersonLook; at: Point }
-  spots: Record<string, StorySpot>
-  /** Played in order. A step without a place starts by itself. */
-  steps: { conversation: string; at?: string }[]
+  player: { name: string; look: PersonLook }
+  scenes: StoryScene[]
 }
 
 export interface LoadedStory extends StoryFile {
@@ -60,7 +70,7 @@ async function need<T>(path: string): Promise<T> {
 export async function loadStory(): Promise<LoadedStory | undefined> {
   const story = await read<StoryFile>('story.json')
   if (!story) return undefined
-  const names = [...new Set(story.steps.map(({ conversation }) => conversation))]
+  const names = [...new Set(story.scenes.flatMap(({ steps }) => steps.map(({ conversation }) => conversation)))]
   const [conversations, glossary, voices] = await Promise.all([
     Promise.all(names.map((name) => need<Conversation>(`dialogue/${name}.json`))),
     need<{ words: Record<string, Meaning> }>('glossary.json'),

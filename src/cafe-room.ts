@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { ball, box, CREAM, DARK_WOOD, group, lettering, makeCup, makePot, makeTable, part, rod, SIGN, stool, TIMBER, windowFrame } from './models.ts'
+import { nextId } from './ink-wash.ts'
 import type { Stage, View } from './stage.ts'
 import type { Room } from './walking.ts'
 
@@ -23,7 +24,7 @@ export const CAFE_ROOM: Room = {
 }
 
 /** The café from inside. The two walls near the camera are left out. */
-export function buildCafeRoom(stage: Stage, { board, cups }: { board: string[]; cups: number }): void {
+export function buildCafeRoom(stage: Stage, { board, cups, filled = 0 }: { board: string[]; cups: number; filled?: number }): void {
   const grain = { pattern: 'grain' } as const
   stage.place(box([10.4, 0.5, 9.9], 0x9a7452, [0, 0, 0], { pattern: 'planks', scale: 0.55 }), [0, -0.25, -0.25])
   stage.place(box([10.4, WALL_HEIGHT, 0.2], 0xf1e1c0), [0, WALL_HEIGHT / 2, -5.1])
@@ -42,7 +43,7 @@ export function buildCafeRoom(stage: Stage, { board, cups }: { board: string[]; 
   stage.place(makeDoor(), [-4.96, 0, 1.9], Math.PI / 2)
   stage.place(makeBlackboard(board), [-4.94, 1.15, 0.25], Math.PI / 2)
 
-  stage.place(makeWorktable(cups), [0.6, 0, -2])
+  stage.place(makeWorktable(cups, filled), [0.6, 0, -2])
   stage.place(makeCounter(), [1.7, 0, 0.6])
   for (const x of [-0.4, 1.3, 3, 4.6]) stage.place(stool([0, 0, 0]), [x, 0, 1.4])
   stage.place(makeTable(), [-2.2, 0, 3])
@@ -74,8 +75,16 @@ function makeKitchenCounter(): THREE.Group {
   )
   counter.add(rod(0.26, 0.24, 0.3, 0xc67f5d, [-2.75, 1.07, 0]), rod(0.28, 0.28, 0.04, 0xa4604c, [-2.75, 1.37, 0]), ball(0.05, DARK_WOOD, [-2.75, 1.45, 0]))
   counter.add(rod(0.2, 0.16, 0.18, 0x6d8fa8, [-2.05, 1.07, 0.05]), box([0.4, 0.04, 0.05], DARK_WOOD, [-1.7, 1.18, 0.05]))
+  counter.add(makeEggs())
   counter.add(box([0.36, 0.5, 0.3], 0xb98457, [2, 1.02, 0], { pattern: 'grain' }), box([0.36, 0.5, 0.3], 0xe0b354, [2.45, 1.02, 0.05]))
   return counter
+}
+
+function makeEggs(): THREE.Group {
+  const tray = group(box([0.62, 0.06, 0.46], 0xb9b3a8))
+  for (let i = 0; i < 12; i += 1) tray.add(part(new THREE.SphereGeometry(0.066, 14, 10).scale(1, 1.25, 1), 0xf3dcc0, [((i % 4) - 1.5) * 0.145, 0.11, (Math.floor(i / 4) - 1) * 0.145]))
+  tray.position.set(1.25, 1.02, 0)
+  return tray
 }
 
 function makeShelf(): THREE.Group {
@@ -119,16 +128,23 @@ function makeCounter(): THREE.Group {
   return counter
 }
 
-function makeWorktable(cups: number): THREE.Group {
+function makeWorktable(cups: number, filled: number): THREE.Group {
   const table = group(box([2.8, 0.1, 2.4], 0xd9b98a, [0, 0.8, 0], { pattern: 'grain' }))
   for (const x of [-1.25, 1.25]) for (const z of [-1.05, 1.05]) table.add(box([0.14, 0.8, 0.14], TIMBER, [x, 0, z]))
   const across = 10
-  const shapes = Array.from({ length: cups }, (_, i) => {
-    const down = Math.ceil(cups / across)
-    return new THREE.CylinderGeometry(0.1, 0.075, 0.17, 14).translate(((i % across) - (across - 1) / 2) * 0.26, 0.985, (Math.floor(i / across) - (down - 1) / 2) * 0.225)
-  })
-  if (shapes.length) table.add(part(mergeGeometries(shapes), CREAM))
+  const down = Math.ceil(cups / across)
+  const inRows = (count: number, y: number, shape: () => THREE.BufferGeometry) =>
+    Array.from({ length: count }, (_, i) => shape().translate(((i % across) - (across - 1) / 2) * 0.26, y, (Math.floor(i / across) - (down - 1) / 2) * 0.225))
+  if (cups) table.add(part(mergeGeometries(inRows(cups, 0.985, () => new THREE.CylinderGeometry(0.1, 0.075, 0.17, 14))), CREAM))
+  if (filled) table.add(part(mergeGeometries(inRows(filled, 1.075, () => new THREE.CylinderGeometry(0.085, 0.085, 0.02, 14))), 0xf0b93f))
   return table
+}
+
+/** Rises from something burnt. */
+export function makeSmoke(): THREE.Group {
+  const id = nextId()
+  const puffs: [x: number, y: number, size: number][] = [[0, 0.12, 0.13], [0.1, 0.32, 0.17], [-0.04, 0.56, 0.21], [0.12, 0.84, 0.16]]
+  return group(rod(0.17, 0.17, 0.02, 0x2f2624), ...puffs.map(([x, y, size]) => ball(size, 0xa9a39c, [x, y, 0], { id })))
 }
 
 /** A sheet of paper on the counter, facing the camera. */

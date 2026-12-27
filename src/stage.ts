@@ -48,7 +48,9 @@ export class Stage {
   readonly #scene = new THREE.Scene()
   readonly #camera = new THREE.OrthographicCamera()
   readonly #raycaster = new THREE.Raycaster()
-  readonly #spots: Record<string, Spot> = {}
+  /** Everything except the lights. */
+  readonly #things = new THREE.Group()
+  #spots: Record<string, Spot> = {}
   readonly #wholePlace: View
   readonly #onReach: (spot: string) => void
   readonly #keys = new Set<string>()
@@ -72,6 +74,7 @@ export class Stage {
     this.#inkWash = new InkWash(this.#renderer)
 
     this.#addLights()
+    this.#scene.add(this.#things)
 
     canvas.addEventListener('click', (event) => {
       const spot = this.#spotAt(event)
@@ -95,7 +98,20 @@ export class Stage {
   place(thing: THREE.Object3D, position: Vector, turn = 0): void {
     thing.position.set(...position)
     thing.rotation.y = turn
-    this.#scene.add(thing)
+    this.#things.add(thing)
+  }
+
+  /** Takes everything away, so another place can be built. */
+  clear(): void {
+    this.#things.traverse((thing) => {
+      if (!(thing instanceof THREE.Mesh)) return
+      thing.geometry.dispose()
+      thing.material.uniforms?.uDrawing?.value?.dispose()
+      thing.material.dispose()
+    })
+    this.#things.clear()
+    this.#spots = {}
+    this.#player = undefined
   }
 
   /** Adds a person, or a thing to look at. */
@@ -111,8 +127,12 @@ export class Stage {
     this.#spots[name] = { object, marker, hitArea, stand }
   }
 
-  addPlayer(figure: THREE.Group, { x, z }: Point, room: Room): void {
-    this.place(figure, [x, 0, z], 0.6)
+  show(name: string, visible: boolean): void {
+    this.#spots[name]!.object.visible = visible
+  }
+
+  addPlayer(figure: THREE.Group, { x, z }: Point, room: Room, turn = 0.6): void {
+    this.place(figure, [x, 0, z], turn)
     this.#player = { figure, room }
     this.#canWalk = true
   }
