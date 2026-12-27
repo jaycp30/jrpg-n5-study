@@ -1,0 +1,316 @@
+[
+  {
+    "id": "c01",
+    "sentence": "わたしは パンが たべます。",
+    "meaning": "I eat bread.",
+    "correct": false,
+    "mistake": "particle",
+    "corrections": [
+      "わたしは パンを たべます。"
+    ],
+    "explanation": "The thing you eat takes を."
+  },
+  {
+    "id": "c02",
+    "sentence": "きのう としょかんで いきました。",
+    "meaning": "I went to the library yesterday.",
+    "correct": false,
+    "mistake": "particle",
+    "corrections": [
+      "きのう としょかんに いきました。",
+      "きのう としょかんへ いきました。"
+    ],
+    "explanation": "The place you go to takes に or へ. で marks where an action happens."
+  },
+  {
+    "id": "c03",
+    "sentence": "カフェに コーヒーを のみました。",
+    "meaning": "I drank coffee at the café.",
+    "correct": false,
+    "mistake": "particle",
+    "corrections": [
+      "カフェで コーヒーを のみました。"
+    ],
+    "explanation": "The place where you do something takes で."
+  },
+  {
+    "id": "c04",
+    "sentence": "まいにち バスを のります。",
+    "meaning": "I take the bus every day.",
+    "correct": false,
+    "mistake": "particle",
+    "corrections": [
+      "まいにち バスに のります。"
+    ],
+    "explanation": "The thing you ride takes に."
+  },
+  {
+    "id": "c05",
+    "sentence": "あした ともだちを あいます。",
+    "meaning": "I will meet a friend tomorrow.",
+    "correct": false,
+    "mistake": "particle",
+    "corrections": [
+      "あした ともだちに あいます。",
+      "あした ともだちと あいます。"
+    ],
+    "explanation": "あう takes に or と for the person."
+  },
+  {
+    "id": "c06",
+    "sentence": "きのう えいがを みます。",
+    "meaning": "I watched a film yesterday.",
+    "correct": false,
+    "mistake": "tense",
+    "corrections": [
+      "きのう えいがを みました。",
+      "きのう えいがを みた。"
+    ],
+    "explanation": "きのう is in the past, so the verb must be past too."
+  },
+  {
+    "id": "c07",
+    "sentence": "あした てがみを かきました。",
+    "meaning": "I will write a letter tomorrow.",
+    "correct": false,
+    "mistake": "tense",
+    "corrections": [
+      "あした てがみを かきます。",
+      "あした てがみを かく。"
+    ],
+    "explanation": "あした is in the future, so use かきます."
+  },
+  {
+    "id": "c08",
+    "sentence": "いま ほんを よみて います。",
+    "meaning": "I am reading a book now.",
+    "correct": false,
+    "mistake": "verb form",
+    "corrections": [
+      "いま ほんを よんで います。"
+    ],
+    "explanation": "The て form of よむ is よんで."
+  },
+  {
+    "id": "c09",
+    "sentence": "ここで しゃしんを とるて ください。",
+    "meaning": "Please take a photo here.",
+    "correct": false,
+    "mistake": "verb form",
+    "corrections": [
+      "ここで しゃしんを とって ください。"
+    ],
+    "explanation": "The て form of とる is とって."
+  },
+  {
+    "id": "c10",
+    "sentence": "みずを のむたいです。",
+    "meaning": "I want to drink water.",
+    "correct": false,
+    "mistake": "verb form",
+    "corrections": [
+      "みずを のみたいです。",
+      "みずが のみたいです。"
+    ],
+    "explanation": "Before たい, のむ becomes のみ."
+  },
+  {
+    "id": "c11",
+    "sentence": "この カップは おおきいじゃないです。",
+    "meaning": "This cup is not big.",
+    "correct": false,
+    "mistake": "adjective negative",
+    "corrections": [
+      "この カップは おおきくないです。",
+      "この カップは おおきくありません。"
+    ],
+    "explanation": "An い adjective changes い to くない.",
+    "needsSpeaker": "おおきいじゃない is fine when it means \"it is big, isn't it?\"."
+  },
+  {
+    "id": "c12",
+    "sentence": "この まちは しずかくないです。",
+    "meaning": "This town is not quiet.",
+    "correct": false,
+    "mistake": "adjective negative",
+    "corrections": [
+      "この まちは しずかじゃないです。",
+      "この まちは しずかでは ありません。",
+      "この まちは しずかじゃありません。",
+      "この まちは しずかでは ないです。"
+    ],
+    "explanation": "しずか is a な adjective, so use じゃない."
+  },
+  {
+    "id": "c13",
+    "sentence": "きのうは さむいでした。",
+    "meaning": "It was cold yesterday.",
+    "correct": false,
+    "mistake": "adjective past",
+    "corrections": [
+      "きのうは さむかったです。",
+      "きのうは さむかった。"
+    ],
+    "explanation": "An い adjective changes い to かった for the past."
+  },
+  {
+    "id": "c14",
+    "sentence": "ねこが にまい います。",
+    "meaning": "There are two cats.",
+    "correct": false,
+    "mistake": "counter",
+    "corrections": [
+      "ねこが にひき います。"
+    ],
+    "explanation": "まい is for flat things. Small animals take ひき."
+  },
+  {
+    "id": "c15",
+    "sentence": "かみを さんぼん ください。",
+    "meaning": "Three sheets of paper, please.",
+    "correct": false,
+    "mistake": "counter",
+    "corrections": [
+      "かみを さんまい ください。"
+    ],
+    "explanation": "ほん is for long things. Flat things such as paper take まい."
+  },
+  {
+    "id": "c16",
+    "sentence": "せんせい、これを みろ。",
+    "meaning": "Teacher, please look at this. (polite)",
+    "correct": false,
+    "mistake": "politeness",
+    "corrections": [
+      "せんせい、これを みて ください。"
+    ],
+    "explanation": "みろ is a rough order. Use みて ください with a teacher."
+  },
+  {
+    "id": "c17",
+    "sentence": "がこうに いきます。",
+    "meaning": "I go to school.",
+    "correct": false,
+    "mistake": "typo",
+    "corrections": [
+      "がっこうに いきます。",
+      "がっこうへ いきます。"
+    ],
+    "explanation": "がっこう has a small っ."
+  },
+  {
+    "id": "c18",
+    "sentence": "おばさんは はちじゅっさいです。わたしの ははの ははです。",
+    "meaning": "My grandmother is 80. She is my mother's mother.",
+    "correct": false,
+    "mistake": "typo",
+    "corrections": [
+      "おばあさんは はちじゅっさいです。わたしの ははの ははです。"
+    ],
+    "explanation": "おばあさん is grandmother. おばさん, with a short あ, is aunt."
+  },
+  {
+    "id": "c19",
+    "sentence": "わたしは のみます コーヒーを まいあさ。",
+    "meaning": "I drink coffee every morning.",
+    "correct": false,
+    "mistake": "word order",
+    "corrections": [
+      "わたしは まいあさ コーヒーを のみます。",
+      "まいあさ わたしは コーヒーを のみます。"
+    ],
+    "explanation": "The verb goes at the end of the sentence.",
+    "needsSpeaker": "People do add words after the verb when speaking."
+  },
+  {
+    "id": "c20",
+    "sentence": "へやに いぬが あります。",
+    "meaning": "There is a dog in the room.",
+    "correct": false,
+    "mistake": "existence",
+    "corrections": [
+      "へやに いぬが います。"
+    ],
+    "explanation": "People and animals take います. Things take あります."
+  },
+  {
+    "id": "c21",
+    "sentence": "きのう、パン たべた。",
+    "meaning": "I ate bread yesterday. (to a friend)",
+    "correct": true,
+    "corrections": [],
+    "explanation": "Leaving out を is normal in casual speech."
+  },
+  {
+    "id": "c22",
+    "sentence": "わたしは コーヒーです。",
+    "meaning": "I'll have the coffee. (ordering)",
+    "correct": true,
+    "corrections": [],
+    "explanation": "This is a normal way to order. It does not mean \"I am coffee\"."
+  },
+  {
+    "id": "c23",
+    "sentence": "みずが のみたいです。",
+    "meaning": "I want to drink water.",
+    "correct": true,
+    "corrections": [],
+    "explanation": "With たい, both が and を are fine."
+  },
+  {
+    "id": "c24",
+    "sentence": "こうえんを あるきました。",
+    "meaning": "I walked through the park.",
+    "correct": true,
+    "corrections": [],
+    "explanation": "を marks the place you move through."
+  },
+  {
+    "id": "c25",
+    "sentence": "ゆきが ふって います。",
+    "meaning": "It is snowing.",
+    "correct": true,
+    "corrections": [],
+    "explanation": "ふって います describes snow falling now."
+  },
+  {
+    "id": "c26",
+    "sentence": "もう ひるごはんを たべましたか。",
+    "meaning": "Have you eaten lunch yet?",
+    "correct": true,
+    "corrections": [],
+    "explanation": "もう with the past form asks if something is already done."
+  },
+  {
+    "id": "c27",
+    "sentence": "まだ たべて いません。",
+    "meaning": "I have not eaten yet.",
+    "correct": true,
+    "corrections": [],
+    "explanation": "まだ goes with て いません for something not done yet."
+  },
+  {
+    "id": "c28",
+    "sentence": "とうきょうに すんで います。",
+    "meaning": "I live in Tokyo.",
+    "correct": true,
+    "corrections": [],
+    "explanation": "すむ takes に for the place, not で."
+  },
+  {
+    "id": "c29",
+    "sentence": "これ、いくら？",
+    "meaning": "How much is this? (to a friend)",
+    "correct": true,
+    "corrections": [],
+    "explanation": "A short casual question needs no か."
+  },
+  {
+    "id": "c30",
+    "sentence": "あの ひとは せが たかいです。",
+    "meaning": "That person is tall.",
+    "correct": true,
+    "corrections": [],
+    "explanation": "は marks the person and が marks the part being described."
+  }
+]
