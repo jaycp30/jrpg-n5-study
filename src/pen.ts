@@ -1,4 +1,5 @@
-const VOLUME = 0.12
+/** High enough to notice while music plays. */
+const VOLUME = 0.26
 const MAX_STROKES = 4
 
 /** The scratch of a pen on paper, made from noise so there is no recording to license. */

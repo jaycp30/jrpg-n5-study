@@ -19,6 +19,12 @@ export interface PlayingVoice {
 export class VoicePlayer {
   readonly #audio = new Audio()
 
+  /** onSpeaking runs with true when a voice starts and with false when it stops. */
+  constructor(onSpeaking: (isSpeaking: boolean) => void) {
+    this.#audio.addEventListener('playing', () => onSpeaking(true))
+    for (const end of ['pause', 'ended', 'error']) this.#audio.addEventListener(end, () => onSpeaking(false))
+  }
+
   /** Resolves once the voice starts, or with nothing if it cannot play. */
   async play(url: string, { slow = false } = {}): Promise<PlayingVoice | undefined> {
     this.#audio.src = url

@@ -7,13 +7,18 @@ import stationery from '../content/dialogue/stationery.json'
 import sweets from '../content/dialogue/sweets.json'
 import townGlossary from '../content/glossary.json'
 import townVoices from '../content/voices.json'
-import { buildCafeRoom, CAFE_ROOM, makePaper, makePhone, makeSmoke, WHOLE_ROOM } from './cafe-room.ts'
-import type { Conversation } from './conversation.ts'
+import { FACES, type Face, type Move } from './acting.ts'
+import { buildCafeRoom, CAFE_ROOM, makePaper, makePhone, makeSmoke, OUTSIDE, WHOLE_ROOM } from './cafe-room.ts'
+import type { Conversation, Line } from './conversation.ts'
 import { DialogueBox, find } from './dialogue.ts'
 import { makePerson, type Vector } from './models.ts'
-import { renderPlain } from './phrases.ts'
+import { renderPlain, toPlainText } from './phrases.ts'
+import { Portraits } from './portraits.ts'
 import { KanjiProgress } from './progress.ts'
 import { Stage } from './stage.ts'
+import { Footsteps } from './footsteps.ts'
+import { Music } from './music.ts'
+import { Sounds } from './sounds.ts'
 import { loadStory, type LoadedStory, type PersonLook, type StoryScene } from './story.ts'
 import { buildTown, SQUARE } from './town.ts'
 import { VoicePlayer, voicesFor } from './voice.ts'
@@ -31,13 +36,22 @@ await document.fonts.load('600 1em "Klee One"', signs).catch((error) => console.
 
 const THINGS = { paper: makePaper, smoke: makeSmoke, phone: makePhone }
 
+const footsteps = new Footsteps()
+const sounds = new Sounds()
+const music = new Music()
+document.addEventListener('click', () => music.start(), { once: true })
+const voicePlayer = new VoicePlayer((isSpeaking) => (music.speaking = isSpeaking))
 let afterTalking = () => {}
-const dialogue = new DialogueBox(find(document, '#dialogue'), new VoicePlayer(), story?.glossary ?? townGlossary.words, {
+let actOut = (_line: Line) => {}
+const dialogue = new DialogueBox(find(document, '#dialogue'), voicePlayer, story?.glossary ?? townGlossary.words, {
   onRead: (text) => progress.add(text),
+  onLine: (line) => actOut(line),
   onClose: () => afterTalking(),
 })
 if (story) playStory(story)
 else playTown()
+
+const isQuestion = ({ text }: Line) => /(か。|[？?])$/.test(toPlainText(text))
 
 function playTown(): void {
   const conversations: Record<string, Conversation> = { 'blank-notice': blankNotice, stationery, sweets, cafe }
@@ -53,6 +67,9 @@ function playTown(): void {
       stage.focus()
       buttons.find((button) => button.dataset.person === person)!.focus()
     }
+    actOut = (line) => {
+      if (line.speaker && line.speaker !== 'わたし') stage.talk(person, isQuestion(line))
+    }
     dialogue.open(conversations[person]!, voicesFor(person))
   })
   buildTown(stage)
@@ -60,43 +77,121 @@ function playTown(): void {
   for (const button of buttons) button.addEventListener('click', () => stage.goTo(button.dataset.person!))
 }
 
-function playStory({ episode, title, titleEnglish, player, scenes, conversations, voices }: LoadedStory): void {
+function playStory({ episode, title, titleEnglish, player, scenes, conversations, voices, portraitPictures }: LoadedStory): void {
   let scene = scenes[0]!
   let step = -1
-  const stage = new Stage(canvas, WHOLE_ROOM, (spot) => talk(spot))
+  let here = new Set<string>()
+  let isSomeoneComing = false
+  let isDoorOpen = false
+  /** The person on the right in a conversation. */
+  let partner: string | undefined
+  const portraits = new Portraits(find(document, '#portraits'), portraitPictures)
+  const stage = new Stage(canvas, WHOLE_ROOM, () => talk(), () => footsteps.step())
   const goButton = document.createElement('button')
   goButton.type = 'button'
   goButton.addEventListener('click', () => stage.goTo(scene.steps[step]!.at!))
   places.replaceChildren(goButton)
   places.hidden = true
 
+  const turnButtons = find(document, '#turn')
+  turnButtons.hidden = false
+  // Keeps the focus where it was, so that Enter still moves the conversation on.
+  turnButtons.addEventListener('mousedown', (event) => event.preventDefault())
+  find(turnButtons, '.left').addEventListener('click', () => stage.turnRoom(-1))
+  find(turnButtons, '.right').addEventListener('click', () => stage.turnRoom(1))
+  document.addEventListener('keydown', ({ code, target, repeat, ctrlKey, metaKey, altKey }) => {
+    const isTyping = target instanceof HTMLInputElement && target.type === 'text'
+    if (repeat || ctrlKey || metaKey || altKey || isTyping) return
+    if (code === 'KeyQ') stage.turnRoom(-1)
+    if (code === 'KeyE') stage.turnRoom(1)
+  })
+
   function setScene(): void {
     stage.clear()
+    here = new Set()
+    isSomeoneComing = false
+    isDoorOpen = false
+    stage.setEvening(scene.evening ?? 0)
     buildCafeRoom(stage, scene)
-    for (const [name, { look, thing = 'paper', at, height = 0, turn, stand }] of Object.entries(scene.spots)) {
+    for (const [name, { look, face, thing = 'paper', at, height = 0, turn, stand }] of Object.entries(scene.spots)) {
       const object = look ? makePerson(toAppearance(look)) : THINGS[thing]()
       const position: Vector = [at.x, height, at.z]
-      stage.addSpot(name, object, position, { turn, stand, markerHeight: look ? 2.45 : 1.15 })
+      stage.addSpot(name, object, position, { turn, stand, face, markerHeight: look ? 2.45 : 1.15 })
     }
     const people = Object.values(scene.spots).filter(({ look }) => look).map(({ at }) => ({ ...at, width: 0.6, depth: 0.6 }))
     stage.addPlayer(makePerson(toAppearance(player.look)), scene.player.at, { ...CAFE_ROOM, blocked: [...CAFE_ROOM.blocked, ...people] }, scene.player.turn)
     showWhoIsHere()
     stage.offer()
     stage.hold(true)
-    stage.focus()
   }
 
   function showWhoIsHere(): void {
     const finished = scene.steps.slice(0, Math.max(0, step)).map(({ conversation }) => conversation)
-    for (const [name, { arrivesAfter }] of Object.entries(scene.spots)) stage.show(name, !arrivesAfter || finished.includes(arrivesAfter))
+    for (const [name, { arrivesAfter, look }] of Object.entries(scene.spots)) {
+      if (here.has(name)) continue
+      const isHere = !arrivesAfter || finished.includes(arrivesAfter)
+      stage.show(name, isHere)
+      if (!isHere) continue
+      here.add(name)
+      if (arrivesAfter && look) comeIn(name)
+    }
   }
 
-  function talk(spot?: string): void {
-    const { conversation } = scene.steps[step]!
+  function comeIn(name: string): void {
+    isSomeoneComing = true
+    act('door', 'open')
+    stage.enter(name, OUTSIDE, () => {
+      isSomeoneComing = false
+      act('door', 'close')
+    })
+  }
+
+  function act(name: string, move: Move): void {
+    // The door may be open already, because the line before said so.
+    if (name === 'door' && move === 'open' && isDoorOpen) return
+    stage.act(name, move)
+    sounds.play(name, move)
+    if (name === 'door') isDoorOpen = move === 'open'
+  }
+
+  function rest(): void {
+    if (isSomeoneComing) {
+      stage.rest('door')
+      return
+    }
+    stage.rest()
+    isDoorOpen = false
+  }
+
+  actOut = (line) => {
+    rest()
+    const { speaker, moves = {} } = line
+    const who = speaker === player.name ? 'player' : Object.keys(scene.spots).find((name) => scene.spots[name]!.name === speaker)
+    if (speaker && who) stage.talk(who, isQuestion(line))
+    for (const [name, move] of Object.entries(moves)) act(name, move)
+    showPortraits(speaker && who, moves)
+  }
+
+  function showPortraits(speaking: string | undefined, moves: Record<string, Move>): void {
+    if (!speaking) {
+      portraits.hide()
+      return
+    }
+    if (speaking !== 'player') partner = speaking
+    const faces = ['player', partner].filter((name) => name !== undefined).map((name): [string, Face] => {
+      const face = FACES.find((face) => face === moves[name])
+      return [name, face ?? scene.spots[name]?.face ?? 'calm']
+    })
+    portraits.show(Object.fromEntries(faces), speaking)
+  }
+
+  function talk(): void {
+    const { conversation, at } = scene.steps[step]!
     places.hidden = true
     stage.offer()
     stage.hold(true)
-    if (spot) stage.focus(spot)
+    stage.turnToPlayer(at)
+    partner = at !== undefined && scene.spots[at]!.look ? at : undefined
     dialogue.open(conversations[conversation]!, voices[conversation]!)
   }
 
@@ -120,17 +215,17 @@ function playStory({ episode, title, titleEnglish, player, scenes, conversations
         void changeScene(nextScene)
         return
       }
-      stage.focus()
       showCard({ small: `${episode}『${title}』`, title: 'つづく', english: 'To be continued', button: 'もういちど', onClick: () => location.reload() })
       return
     }
     showWhoIsHere()
+    rest()
+    stage.turnToPlayer()
+    portraits.hide()
     if (next.at === undefined || next.alone) {
-      if (next.at === undefined) stage.focus()
-      talk(next.at)
+      talk()
       return
     }
-    stage.focus()
     goButton.replaceChildren(renderPlain(scene.spots[next.at]!.label))
     places.hidden = false
     stage.offer(next.at)
@@ -179,15 +274,28 @@ function setUpSwitch(id: string, onByDefault: boolean, onChange?: (on: boolean) 
 }
 
 setUpSwitch('furigana', true)
+setUpSwitch('romaji', false)
 setUpSwitch('english', false)
 setUpSwitch('listen-first', false, (on) => (dialogue.listenFirst = on))
 setUpSwitch('dictation', false, (on) => (dialogue.dictation = on))
+const musicSwitch = find<HTMLInputElement>(document, '#music')
+setUpSwitch('music', true, (on) => (music.on = on))
 setUpSwitch('sound', true, (on) => {
   dialogue.sound = on
-  for (const id of ['listen-first', 'dictation']) find<HTMLInputElement>(document, `#${id}`).disabled = !on
+  footsteps.on = on
+  sounds.on = on
+  music.on = on && musicSwitch.checked
+  for (const id of ['music', 'listen-first', 'dictation']) find<HTMLInputElement>(document, `#${id}`).disabled = !on
 })
 
 const characters = new Set(story ? story.characters : Object.values(townVoices).map(({ character }) => character))
+if (story?.original) {
+  const { title, author, url } = story.original
+  const link = find<HTMLAnchorElement>(card, '.original a')
+  link.textContent = `『${title}』${author}`
+  link.href = url
+  find(card, '.original').hidden = false
+}
 if (characters.size) find(document, '.credit').textContent = `こえ　${[...characters].map((name) => `VOICEVOX:${name}`).join('　')}`
 
 const handlesEnter = (target: EventTarget | null) =>

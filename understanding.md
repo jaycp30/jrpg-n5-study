@@ -59,3 +59,31 @@ Ticked when I can explain the item myself, not when it is built.
 - [ ] Why the writing follows the voice's own position instead of a timer
 - [ ] Why counting kana is enough to time a Japanese line, and what ょ, っ and ー count as
 - [ ] Why the hidden characters already take up their space
+
+## Background music
+
+- [ ] Why the music waits for a click before it starts
+- [ ] Why its volume is set with Web Audio and not on the audio element
+- [ ] Why it waits a moment after a voice before getting louder
+- [ ] What CC0 allows, and how that differs from CC BY
+
+## Movement
+
+- [ ] Why the stage asks for every frame but draws only some of them
+- [ ] Why 30 drawings a second, and how that number was measured
+- [ ] Why the smoke moves in 12 steps a second and not smoothly
+- [ ] Why a line's `moves` sit in the dialogue file, and why adding them does not change its voice file
+- [ ] Why the arms turn around the shoulder and not around their own middle
+
+## Turning the room
+
+- [ ] Why the camera goes around the room instead of the room turning
+- [ ] How the game decides which two walls to hide
+- [ ] Why the two new walls cast no shadow
+- [ ] Why the arrow keys have to turn with the camera
+
+## Portraits
+
+- [ ] Why the portraits are HTML on top of the canvas and not part of the Three.js scene
+- [ ] How the game knows who stands on the right when three people talk
+- [ ] Why a line without a speaker matched the paper, and what fixed it

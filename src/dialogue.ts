@@ -3,6 +3,7 @@ import { checkDictation } from './dictation.ts'
 import { renderPhrases, renderPlain, toPlainText } from './phrases.ts'
 import { MeaningPanel, type Meaning } from './meaning.ts'
 import { Pen } from './pen.ts'
+import { toRomaji } from './romaji.ts'
 import type { PlayingVoice, VoicePlayer } from './voice.ts'
 import { Writer } from './writer.ts'
 
@@ -11,6 +12,8 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 interface DialogueEvents {
   /** Runs when a line becomes visible, with its plain text. */
   onRead: (text: string) => void
+  /** Runs when the next line begins, even if its text is still hidden. */
+  onLine: (line: Line) => void
   onClose: () => void
 }
 
@@ -18,6 +21,7 @@ export class DialogueBox {
   readonly #root: HTMLElement
   readonly #speaker: HTMLElement
   readonly #text: HTMLElement
+  readonly #romaji: HTMLElement
   readonly #english: HTMLElement
   readonly #count: HTMLElement
   readonly #next: HTMLButtonElement
@@ -41,6 +45,7 @@ export class DialogueBox {
     this.#root = root
     this.#speaker = find(root, '.speaker')
     this.#text = find(root, '.text')
+    this.#romaji = find(root, '.romaji')
     this.#english = find(root, '.english')
     this.#count = find(root, '.count')
     this.#next = find<HTMLButtonElement>(root, '.next')
@@ -195,7 +200,12 @@ export class DialogueBox {
     const buttons = replies.map((reply) => {
       const button = document.createElement('button')
       button.type = 'button'
-      button.append(renderPlain(reply.lines[0]!.text))
+      const { text, words } = reply.lines[0]!
+      const romaji = document.createElement('small')
+      romaji.className = 'romaji'
+      romaji.lang = 'ja-Latn'
+      romaji.append(renderPlain(toRomaji(text, words)))
+      button.append(renderPlain(text), romaji)
       button.addEventListener('click', () => this.#choose(reply))
       return { button, order: Math.random() }
     })
@@ -213,6 +223,7 @@ export class DialogueBox {
 
   #showLine(line: Line, { justChosen = false } = {}): void {
     this.#line = line
+    this.#events.onLine(line)
     const canHear = this.#sound && this.#voices.has(line)
     // The player has just read a chosen reply, so there is no point in hiding it.
     const typing = line.typed || (canHear && this.#dictation && !justChosen)
@@ -225,6 +236,7 @@ export class DialogueBox {
     this.#speaker.textContent = line.speaker ?? ''
     this.#text.replaceChildren(renderPhrases(line.text))
     this.#meaning.reset()
+    this.#romaji.replaceChildren(renderPhrases(toRomaji(line.text, line.words)))
     this.#english.replaceChildren(renderPhrases(line.english))
     this.#labelNext()
     if (!this.#isTextHidden) this.#events.onRead(toPlainText(line.text))

@@ -6,6 +6,7 @@ A small JRPG-style town for practising Japanese by reading, typing and listening
 
 - Reading, writing (typing sentences) and listening. Not pronunciation.
 - Starting level (2026-12-26): reads hiragana and katakana, knows fewer than ten kanji words.
+- Kana reading is still slow (2026-12-28), so kana practice is worth building.
 - The target is one web novel. The game's vocabulary, kanji and grammar aim at it.
 - `content/novel-words.csv` is that novel's word list: 1,485 words, and the top 527 cover 90% of its text.
 
@@ -83,14 +84,42 @@ Each choice needs at least two replies that fit, and every reply starts with a �
 - A café from inside, a player who walks (click, tap or arrow keys), and conversations that start on arrival
 - The game plays a story folder mounted at `/app/story`, or the town when there is none. `?town` always shows the town
 - A story folder holds `story.json`, `dialogue/`, `words.json` and `glossary.json`, plus `voices.json` and `voice/` once it is voiced
-- Built 2026-12-27: a line marked `"typed": true` is typed by the player, who hears it and sees its English. With the sound off, the line is shown to copy
+- Built 2026-12-27: a line marked `"typed": true` is typed by the player, who hears it and sees its English. With the sound off, the line is shown to copy. No line uses this now (decided 2026-12-27); かきとり still works
+- Built 2026-12-27: a switch shows each line in romaji (`src/romaji.ts`), off at first, and footsteps made in code (`src/footsteps.ts`)
+- Built 2026-12-27: background music with its own switch (`src/music.ts`), quieter while someone speaks. Every outside source is listed in `CREDITS.md`; add new ones there
+- Built 2026-12-27: the switches are icons, filled when on. Their names show on hover or keyboard focus, and always in the phone panel
+- Built 2026-12-27: people blink, tilt their heads, lift a hand and change faces; the door opens for customers; the coffee maker, paper, board and phone react; smoke and steam drift; evening light (`src/acting.ts`). A line's `moves` say who does what, by spot name, `player`, `door`, `board` or `coffee`. A scene can have `evening` (0 to 1) and `cooking`. A spot has a `name` (the speaker of its lines) and can have a `face`
+- Built 2026-12-28: hair made of pointed locks in seven styles (`src/hair.ts`), after a style sheet the user supplied, and hands with a thumb. A new style is a new list of locks
+- One drawing takes about 20 ms in a 1280 by 800 window and 28 ms at 2500 by 1400 (M2). The stage draws at most 30 times a second, only when something changes, and never in a hidden tab
+- Built 2026-12-28: a clear sky behind every place, because the story says いい てんき (`src/ink-wash.ts`). The clouds drift at 14 px a second, the colours follow the scene's `evening`, and reduced motion keeps them still. The finished room is stored, so the sky can be painted 15 times a second without drawing the room again. Other weather waits for an episode that needs it
+- Decided 2026-12-27: sound effects come from Earshot, only those rebuilt from recordings, except the star's note. Pixelfx was tried and left out, because pixel art clashes with ink and watercolour
+- Decided 2026-12-27: in the story the camera only moves when the player turns the room, and always shows the whole café. Only the town still moves to the person who is talking
+- Built 2026-12-28: the café turns in quarters, with two buttons or Q and E (`turnRoom` in `src/stage.ts`). The walls near the camera are hidden with everything on them (`addWall`). If the door or the board moves while its wall is hidden, the room turns back to the usual view. The two walls on the sun's side cast no shadow, or they would darken the room. The town does not turn, because its shops have no backs
+- Built 2026-12-28: the person a conversation is with turns half of the way to the player, so the face still shows, and back when it ends
 - A private story lives in `private/story` and is mounted by the ignored `compose.override.yaml`, so it never enters the repo or the image
 - `CONTENT=private/story npm run voices` (or `glossary`) makes its files; the tests check that folder too
 
-### Phase 3d: portraits in conversations (decided 2026-12-27, not built)
-- Two large half-body portraits, the player on the left and the other person on the right, with the box along the bottom and the place still visible behind
+### Phase 3d: portraits in conversations (done 2026-12-28)
+- Changed 2026-12-28: head and shoulders in the lower corners, the player on the left and the other person on the right, beside a plain dialogue box that points at the speaker. The model is a picture the user supplied (`private/reference/portrait-layout.webp`). The first try, large half-body portraits, covered too much of the café
 - Not too cutesy and not too anime: adult proportions, ink and watercolour. A few expressions each, which also covers the faces that react
 - Generate nothing before its credits are quoted and approved
+- Built 2026-12-28: `src/portraits.ts` shows the speaker bright and the listener dimmed, with the faces from each line's `moves`. The right side shows whoever spoke last apart from the player. Narration hides both. Story only, and only in windows wider than 60rem
+- Pictures are `portraits/<name>-<face>.webp` in the story folder, listed under `portraits` in `story.json`. A missing face falls back to the calm one, and a person without pictures has no portrait
+- Style, chosen 2026-12-28: calm and grown-up, with thin pen lines, small eyes and muted flat colours. Reference pictures give the style only, and their characters are never used
+- Done: all five people. The player, Minato and Saeki have four faces each, and the two customers have calm and happy. Drawn with Higgsfield (`gpt_image_2_6`, high, 1.25 credits a sheet)
+- For a new person: attach `private/reference/minato.png` as the style guide, adapt a `*-prompt.txt` beside it, and cut the sheet with `cut-sheet.py`. The first, cuter set is in `private/reference/first-style/`
+
+### Phase 3e: mini-games in the story
+Proposed 2026-12-28, not built: matching kana tiles while the puddings are made. Each match makes 10 puddings.
+- Three rounds, to fit the numbers already in the story: 3 matches (0 to 30), 5 (30 to 80), 2 (80 to 100)
+- Tiles are short words from the story: hiragana and romaji, then katakana and romaji, then hiragana and katakana
+- The cups on the worktable fill with each match. A few tiles have no partner, or the last pair would solve itself
+- No timer. A wrong match loses nothing, shows the right answer, and the word comes back later
+
+Ideas for later versions, best first:
+1. Taking orders (listening): a customer says 「プリンを ふたつ ください」 and the player hands over the right number. Practises ひとつ, ふたつ, みっつ in the opening scenes
+2. Writing the board (word order): put shuffled phrases in order to make the café's sign or post
+3. Closing the till (numbers): hear a number such as よんじゅっこ and pick 40個
 
 ### Phase 4: AI
 - `/api` routes: NPC reply, correction, explanation

@@ -1,3 +1,5 @@
+import type { Move } from './acting.ts'
+
 export interface Line {
   /** Left out for narration. */
   speaker?: string
@@ -9,6 +11,8 @@ export interface Line {
   english: string
   /** The player types this line after hearing it, with the English on screen. */
   typed?: true
+  /** What people and things do while this line is on screen, by name. The player is "player". */
+  moves?: Record<string, Move>
 }
 
 export interface Reply {

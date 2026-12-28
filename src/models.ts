@@ -1,5 +1,7 @@
 import * as THREE from 'three'
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
+import { FACES, type Face } from './acting.ts'
+import { hairGeometry, showsEars, SKULL, TAIL_KNOT, type HairStyle } from './hair.ts'
 import { nextId, paint, type Pattern } from './ink-wash.ts'
 
 export type Vector = [x: number, y: number, z: number]
@@ -373,15 +375,15 @@ export function makeMenuBoard(): THREE.Group {
   return board
 }
 
-const HEAD = new THREE.SphereGeometry(0.36, 36, 28).scale(1, 0.95, 0.96)
+const HEAD = new THREE.SphereGeometry(1, 36, 28).scale(...SKULL.toArray())
 
-/** An oval painted on the front of the head. A curve above 0 bends the ends up. */
-function onFace(x: number, y: number, width: number, height: number, color: number, look: Look, curve = 0): THREE.Mesh {
+/** An oval painted on the front of the head. A curve above 0 bends the ends up, a slope above 0 lifts the right end. */
+function onFace(x: number, y: number, width: number, height: number, color: number, look: Look, curve = 0, slope = 0): THREE.Mesh {
   const geometry = new THREE.CircleGeometry(1, 24)
   const points = geometry.getAttribute('position')
   for (let i = 0; i < points.count; i += 1) {
     const px = x + points.getX(i) * width
-    const py = y + points.getY(i) * height + curve * (px - x) ** 2
+    const py = y + points.getY(i) * height + curve * (px - x) ** 2 + slope * (px - x)
     const pz = 0.3456 * Math.sqrt(1 - (px / 0.36) ** 2 - (py / 0.342) ** 2)
     points.setXYZ(i, px, py, pz + 0.004)
     geometry.getAttribute('normal').setXYZ(i, ...new THREE.Vector3(px / 0.1296, py / 0.117, pz / 0.1194).normalize().toArray())
@@ -393,7 +395,7 @@ export interface Appearance {
   clothes: number
   apron?: number
   hair: number
-  hairStyle: 'bob' | 'long' | 'buns' | 'short' | 'cropped' | 'ponytail'
+  hairStyle: HairStyle
   moustache?: boolean
   /** Held in both hands. The origin is the bottom, in the middle. */
   holding?: THREE.Object3D
@@ -401,6 +403,7 @@ export interface Appearance {
 
 const SKIN = 0xf6d3b1
 const FACE_INK = 0x33272a
+const RIBBON = 0xb8473c
 
 const lathe = (outline: [number, number][], ...angles: [start: number, length: number] | []) =>
   new THREE.LatheGeometry(outline.map(([x, y]) => new THREE.Vector2(x, y)), 32, ...angles)
@@ -413,14 +416,21 @@ export function makePerson({ clothes, apron, hair, hairStyle, moustache = false,
   )
   if (apron !== undefined) person.add(part(lathe([[0.335, 0.26], [0.315, 0.5], [0.25, 0.8], [0.225, 0.95]], -1.15, 2.3), apron))
   for (const side of [-1, 1]) {
-    const upper = part(new THREE.CapsuleGeometry(0.07, 0.24, 8, 16), clothes, [side * 0.27, 0.86, 0.06])
+    const upper = part(new THREE.CapsuleGeometry(0.07, 0.24, 8, 16), clothes, [side * 0.05, -0.12, 0.03])
     upper.rotation.set(-0.35, 0, side * 0.35)
-    const lower = part(new THREE.CapsuleGeometry(0.058, 0.2, 8, 16), clothes, [side * 0.25, 0.74, 0.25])
+    const lower = part(new THREE.CapsuleGeometry(0.058, 0.2, 8, 16), clothes, [side * 0.03, -0.24, 0.22])
     lower.rotation.set(-1.45, 0, side * -0.35)
+    // Turns at the shoulder. With something in both hands, the arms have to stay where they are.
+    const cuff = part(new THREE.CylinderGeometry(0.064, 0.07, 0.05, 20).rotateX(Math.PI / 2), clothes, [side * -0.02, -0.225, 0.345])
+    const hand = makeHand(side)
+    hand.position.set(side * -0.025, -0.222, 0.355)
+    // The palms face each other, or up when they carry something.
+    hand.rotation.set(-0.1, side * -0.3, holding ? side * 1.2 : side * 0.25)
+    const arm = group(upper, lower, cuff, hand)
+    arm.position.set(side * 0.22, 0.98, 0.03)
+    if (!holding) arm.name = 'arm'
     person.add(
-      upper,
-      lower,
-      ball(0.065, SKIN, [side * 0.19, 0.76, 0.42]),
+      arm,
       rod(0.085, 0.075, 0.32, 0x5b5560, [side * 0.12, 0.06, 0]),
       part(new THREE.SphereGeometry(0.11, 20, 14).scale(0.9, 0.6, 1.35), DARK_WOOD, [side * 0.12, 0.06, 0.04]),
     )
@@ -431,6 +441,7 @@ export function makePerson({ clothes, apron, hair, hairStyle, moustache = false,
   }
 
   const head = makeHead(hair, hairStyle, moustache)
+  head.name = 'head'
   head.position.y = 1.4
   // Leans back a little, because the camera looks down.
   head.rotation.x = -0.24
@@ -438,51 +449,98 @@ export function makePerson({ clothes, apron, hair, hairStyle, moustache = false,
   return person
 }
 
-function makeHead(hair: number, hairStyle: Appearance['hairStyle'], moustache: boolean): THREE.Group {
+/** A relaxed hand that points to +z, with the palm facing the middle of the body. */
+function makeHand(side: number): THREE.Group {
+  // The four fingers are one shape, because at this size a line between them would cover the hand.
+  const mitten = new THREE.SphereGeometry(1, 24, 18).scale(0.048, 0.066, 0.1)
+  const points = mitten.getAttribute('position')
+  for (let i = 0; i < points.count; i += 1) {
+    // The fingers curl in towards the palm.
+    const reach = Math.max(0, points.getZ(i) + 0.02)
+    points.setX(i, points.getX(i) - side * reach ** 2 * 4)
+  }
+  mitten.computeVertexNormals()
+  const thumb = new THREE.SphereGeometry(1, 18, 14).scale(0.034, 0.034, 0.062).rotateX(-0.5).translate(side * -0.022, 0.052, 0.02)
+  for (const shape of [mitten, thumb]) flattenShading(shape)
+  return group(part(mitten, SKIN, [0, 0, 0.065]), part(thumb, SKIN, [0, 0, 0.065]))
+}
+
+/** The ink wash draws a line where a surface turns quickly, which would cover something as small as a thumb. */
+function flattenShading(geometry: THREE.BufferGeometry): void {
+  const normals = geometry.getAttribute('normal')
+  const normal = new THREE.Vector3()
+  for (let i = 0; i < normals.count; i += 1) {
+    normal.fromBufferAttribute(normals, i).multiplyScalar(0.3).add(new THREE.Vector3(0, 0.7, 0)).normalize()
+    normals.setXYZ(i, ...normal.toArray())
+  }
+}
+
+const MOUTHS: Record<Face, [y: number, width: number, height: number, curve: number]> = {
+  calm: [-0.16, 0.055, 0.011, 9],
+  happy: [-0.175, 0.085, 0.015, 7],
+  sad: [-0.155, 0.055, 0.011, -9],
+  surprised: [-0.175, 0.026, 0.034, 0],
+}
+
+function makeFace(face: Face, look: Look): THREE.Group {
+  const [y, width, height, curve] = MOUTHS[face]
+  const features = group(onFace(0, y, width, height, FACE_INK, look, curve))
+  features.name = face
+  features.visible = face === 'calm'
+  for (const side of [-1, 1]) {
+    if (face === 'happy') {
+      features.add(onFace(side * 0.125, 0, 0.05, 0.013, FACE_INK, look, -14))
+      continue
+    }
+    const size = face === 'surprised' ? 1.2 : 1
+    const eye = onFace(side * 0.125, -0.02, 0.034 * size, 0.052 * size, FACE_INK, look)
+    eye.name = 'eye'
+    features.add(eye)
+    if (face === 'sad') features.add(onFace(side * 0.13, 0.07, 0.048, 0.01, FACE_INK, look, 0, side * -0.45))
+    if (face === 'surprised') features.add(onFace(side * 0.125, 0.08, 0.045, 0.01, FACE_INK, look, -9, side * -0.2))
+  }
+  return features
+}
+
+function makeHead(hair: number, hairStyle: HairStyle, moustache: boolean): THREE.Group {
   const skinId = nextId()
   const hairId = nextId()
   const onSkin = { id: skinId, solidInk: true }
   const head = group(
     part(HEAD.clone(), SKIN, [0, 0, 0], { id: skinId }),
-    part(new THREE.SphereGeometry(0.4, 36, 28), hair, hairStyle === 'short' ? [0, 0, -0.2] : [0, 0.08, -0.11], { id: hairId }),
-    onFace(0, -0.16, 0.055, 0.011, FACE_INK, onSkin, 9),
+    part(hairGeometry(hairStyle), hair, [0, 0, 0], { id: hairId }),
+    ...FACES.map((face) => makeFace(face, onSkin)),
   )
   for (const side of [-1, 1]) {
-    head.add(
-      onFace(side * 0.125, -0.02, 0.034, 0.052, FACE_INK, onSkin),
-      onFace(side * 0.215, -0.105, 0.052, 0.034, 0xeda28f, { id: skinId }),
-    )
+    head.add(onFace(side * 0.215, -0.105, 0.052, 0.034, 0xeda28f, { id: skinId }))
+    if (showsEars(hairStyle)) {
+      const ear = part(new THREE.SphereGeometry(1, 18, 14).scale(0.032, 0.075, 0.052), SKIN, [side * 0.362, -0.045, 0.01])
+      ear.rotation.set(-0.2, side * -0.45, 0)
+      head.add(ear)
+    }
     if (moustache) {
       const half = part(new THREE.SphereGeometry(0.08, 16, 12).scale(1.2, 0.5, 0.6), hair, [side * 0.07, -0.115, 0.33], { id: hairId })
       half.rotation.z = side * -0.35
       head.add(half, onFace(side * 0.13, 0.075, 0.055, 0.018, hair, { id: hairId }))
     }
-    if (hairStyle === 'buns') head.add(ball(0.17, hair, [side * 0.3, 0.38, -0.12], { id: nextId() }))
-    if (hairStyle === 'long') {
-      const strand = part(new THREE.CapsuleGeometry(0.1, 0.42, 8, 16), hair, [side * 0.34, -0.2, -0.06], { id: hairId })
-      strand.rotation.x = 0.24
-      head.add(strand)
-    }
   }
-  if (hairStyle === 'long') head.add(part(new THREE.SphereGeometry(0.36, 28, 20).scale(1, 1.5, 0.6), hair, [0, -0.2, -0.2], { id: hairId }))
-  if (hairStyle === 'ponytail') {
-    const tail = part(new THREE.CapsuleGeometry(0.12, 0.34, 8, 16), hair, [0.16, 0.02, -0.5], { id: nextId() })
-    tail.rotation.set(0.35, 0, -0.3)
-    head.add(tail)
-  }
-  if (hairStyle === 'cropped') {
-    for (const side of [-1, 1]) head.add(part(new THREE.SphereGeometry(0.1, 16, 12).scale(0.6, 1.2, 1), hair, [side * 0.35, 0.02, 0], { id: hairId }))
-  }
-  if (hairStyle === 'short') return head
-
-  const locks: [x: number, y: number, z: number, size: number, tilt: number][] = [[-0.19, 0.23, 0.2, 0.14, 0.55], [0.01, 0.27, 0.23, 0.15, 0.1], [0.2, 0.22, 0.2, 0.14, -0.6]]
-  if (hairStyle === 'bob') locks.push([-0.36, -0.02, 0, 0.11, 0], [0.36, -0.02, 0, 0.11, 0])
-  for (const [x, y, z, size, tilt] of locks) {
-    const lock = part(new THREE.SphereGeometry(size, 20, 16).scale(1, y > 0.1 ? 0.55 : 1.9, 0.6), hair, [x, y, z], { id: hairId })
-    lock.rotation.z = tilt
-    head.add(lock)
-  }
+  if (hairStyle === 'ponytail') head.add(makeBow())
   return head
+}
+
+function makeBow(): THREE.Group {
+  const id = nextId()
+  const bow = group(ball(0.05, RIBBON, [0, 0, 0], { id }))
+  for (const side of [-1, 1]) {
+    const loop = part(new THREE.ConeGeometry(0.1, 0.2, 16).scale(1, 1, 0.45), RIBBON, [side * 0.1, 0.02, 0], { id })
+    loop.rotation.z = side * (Math.PI / 2 + 0.25)
+    const end = part(new THREE.ConeGeometry(0.045, 0.2, 12).scale(1, 1, 0.4), RIBBON, [side * 0.06, -0.11, 0], { id })
+    end.rotation.z = side * 0.4
+    bow.add(loop, end)
+  }
+  bow.position.copy(TAIL_KNOT).add(new THREE.Vector3(0.02, 0.1, -0.02))
+  bow.rotation.y = 0.9
+  return bow
 }
 
 function onTray(thing: THREE.Object3D): THREE.Group {
@@ -497,10 +555,10 @@ export function makeWoman(): THREE.Group {
 }
 
 export const makeTetsu = () =>
-  makePerson({ clothes: 0xe6dcc6, apron: 0x7b7650, hair: 0xd9d5cc, hairStyle: 'short', moustache: true, holding: group(box([0.32, 0.12, 0.16], 0xfdfdf8), box([0.18, 0.13, 0.17], 0x6d8fa8, [-0.08, 0, 0])) })
+  makePerson({ clothes: 0xe6dcc6, apron: 0x7b7650, hair: 0xd9d5cc, hairStyle: 'swept', moustache: true, holding: group(box([0.32, 0.12, 0.16], 0xfdfdf8), box([0.18, 0.13, 0.17], 0x6d8fa8, [-0.08, 0, 0])) })
 
 export const makeMomo = () =>
-  makePerson({ clothes: 0xd98f8f, apron: 0xfdf3e2, hair: 0x9a6544, hairStyle: 'buns', holding: onTray(makeCake()) })
+  makePerson({ clothes: 0xd98f8f, apron: 0xfdf3e2, hair: 0x9a6544, hairStyle: 'bun', holding: onTray(makeCake()) })
 
 export const makeHaru = () =>
   makePerson({ clothes: 0xf4ead6, apron: 0x5f8f70, hair: 0x4b3a38, hairStyle: 'bob', holding: onTray(makeCup()) })

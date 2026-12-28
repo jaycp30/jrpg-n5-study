@@ -5,6 +5,8 @@ RUN npm ci
 COPY tsconfig.json vite.config.ts index.html ./
 COPY content/dialogue ./content/dialogue
 COPY content/voice ./content/voice
+COPY content/music ./content/music
+COPY content/sounds ./content/sounds
 COPY content/voices.json content/glossary.json content/novel-kanji.json ./content/
 COPY src ./src
 COPY server ./server

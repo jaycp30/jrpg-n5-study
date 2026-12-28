@@ -8,29 +8,51 @@
   </head>
   <body>
     <canvas id="scene" aria-hidden="true"></canvas>
+    <div id="portraits" aria-hidden="true"></div>
 
     <button class="open-switches" type="button" popovertarget="switches">せってい<small lang="en">settings</small></button>
+    <!-- Speaker, ear, pencil and turning arrows: Lucide, ISC License, Copyright (c) 2026 Lucide Icons and Contributors. See CREDITS.md -->
     <div id="switches" class="switches" popover>
       <label>
         <input id="furigana" type="checkbox" />
-        <span>ふりがな<small lang="en">furigana</small></span>
+        <span class="icon" aria-hidden="true"><ruby>字<rt>じ</rt></ruby></span>
+        <span class="name">ふりがな<small lang="en">furigana</small></span>
+      </label>
+      <label>
+        <input id="romaji" type="checkbox" />
+        <span class="icon" aria-hidden="true">abc</span>
+        <span class="name">ローマじ<small lang="en">romaji</small></span>
       </label>
       <label>
         <input id="english" type="checkbox" />
-        <span>えいご<small lang="en">English</small></span>
+        <span class="icon" aria-hidden="true">EN</span>
+        <span class="name">えいご<small lang="en">English</small></span>
       </label>
       <label>
         <input id="sound" type="checkbox" />
-        <span>おと<small lang="en">sound</small></span>
+        <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /><path d="M16 9a5 5 0 0 1 0 6" /><path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></svg></span>
+        <span class="name">おと<small lang="en">sound</small></span>
+      </label>
+      <label>
+        <input id="music" type="checkbox" />
+        <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="17.5" r="3.5" /><path d="M11.5 17.5V3.5c.5 3.5 6 4 6 8.5" /></svg></span>
+        <span class="name">おんがく<small lang="en">music</small></span>
       </label>
       <label>
         <input id="listen-first" type="checkbox" />
-        <span>ききとり<small lang="en">listen first</small></span>
+        <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0" /><path d="M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4" /></svg></span>
+        <span class="name">ききとり<small lang="en">listen first</small></span>
       </label>
       <label>
         <input id="dictation" type="checkbox" />
-        <span>かきとり<small lang="en">dictation</small></span>
+        <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" /></svg></span>
+        <span class="name">かきとり<small lang="en">dictation</small></span>
       </label>
+    </div>
+
+    <div id="turn" hidden>
+      <button class="left" type="button" title="へやを まわす (Q)" aria-label="へやを ひだりに まわす" aria-keyshortcuts="Q"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg></button>
+      <button class="right" type="button" title="へやを まわす (E)" aria-label="へやを みぎに まわす" aria-keyshortcuts="E"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /></svg></button>
     </div>
 
     <p class="progress" title="Share of the novel's kanji you have met in the game">
@@ -50,6 +72,7 @@
       <h1 id="card-title"></h1>
       <p class="card-english" lang="en"></p>
       <button type="button"></button>
+      <p class="original" hidden>原作 <a target="_blank" rel="noopener"></a></p>
     </section>
 
     <section id="dialogue" aria-label="かいわ" hidden>
@@ -61,6 +84,7 @@
       </aside>
       <p class="speaker"></p>
       <p class="text" aria-live="polite"></p>
+      <p class="romaji" lang="ja-Latn"></p>
       <p class="english" lang="en"></p>
       <form class="answer">
         <input

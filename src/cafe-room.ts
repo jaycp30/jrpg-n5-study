@@ -1,7 +1,8 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { ball, box, CREAM, DARK_WOOD, group, lettering, makeCup, makePot, makeTable, part, rod, SIGN, stool, TIMBER, windowFrame } from './models.ts'
-import { nextId } from './ink-wash.ts'
+import { Puffs, type Showing } from './acting.ts'
+import { MIST } from './ink-wash.ts'
 import type { Stage, View } from './stage.ts'
 import type { Room } from './walking.ts'
 
@@ -9,6 +10,8 @@ export const WHOLE_ROOM: View = { target: new THREE.Vector3(0, 0.6, -0.2), heigh
 
 const WALL_HEIGHT = 3.1
 const COUNTER_TOP = 1
+/** Behind the wall, where people come in from. */
+export const OUTSIDE = { x: -5.8, z: 1.9 }
 
 export const CAFE_ROOM: Room = {
   floor: { x: 0, z: -0.25, width: 10, depth: 9.5 },
@@ -23,28 +26,58 @@ export const CAFE_ROOM: Room = {
   ],
 }
 
-/** The café from inside. The two walls near the camera are left out. */
-export function buildCafeRoom(stage: Stage, { board, cups, filled = 0 }: { board: string[]; cups: number; filled?: number }): void {
+/** The café from inside. The stage hides the walls that are near the camera. */
+export function buildCafeRoom(stage: Stage, { board, cups, filled = 0, cooking = false }: { board: string[]; cups: number; filled?: number; cooking?: boolean }): void {
   const grain = { pattern: 'grain' } as const
   stage.place(box([10.4, 0.5, 9.9], 0x9a7452, [0, 0, 0], { pattern: 'planks', scale: 0.55 }), [0, -0.25, -0.25])
-  stage.place(box([10.4, WALL_HEIGHT, 0.2], 0xf1e1c0), [0, WALL_HEIGHT / 2, -5.1])
-  stage.place(box([0.2, WALL_HEIGHT, 9.9], 0xead3a4), [-5.1, WALL_HEIGHT / 2, -0.25])
-  stage.place(box([10.4, 0.16, 0.3], TIMBER, [0, 0, 0], grain), [0, WALL_HEIGHT, -5.1])
-  stage.place(box([0.3, 0.16, 9.9], TIMBER, [0, 0, 0], grain), [-5.1, WALL_HEIGHT, -0.25])
-  stage.place(box([10, 0.18, 0.06], DARK_WOOD), [0, 0.09, -4.97])
-  stage.place(box([0.06, 0.18, 9.4], DARK_WOOD), [-4.97, 0.09, -0.25])
+  stage.addWall(
+    { x: 0, z: -1 },
+    stage.place(box([10.4, WALL_HEIGHT, 0.2], 0xf1e1c0), [0, WALL_HEIGHT / 2, -5.1]),
+    stage.place(box([10.4, 0.16, 0.3], TIMBER, [0, 0, 0], grain), [0, WALL_HEIGHT, -5.1]),
+    stage.place(box([10, 0.18, 0.06], DARK_WOOD), [0, 0.09, -4.97]),
+    stage.place(makeShelf(), [3, 1.95, -4.85]),
+    stage.place(windowFrame(1.9, 1.1, 3), [0.2, 1.5, -4.97]),
+  )
+  stage.addWall(
+    { x: -1, z: 0 },
+    stage.place(box([0.2, WALL_HEIGHT, 9.9], 0xead3a4), [-5.1, WALL_HEIGHT / 2, -0.25]),
+    stage.place(box([0.3, 0.16, 9.9], TIMBER, [0, 0, 0], grain), [-5.1, WALL_HEIGHT, -0.25]),
+    stage.place(box([0.06, 0.18, 9.4], DARK_WOOD), [-4.97, 0.09, -0.25]),
+    stage.place(windowFrame(1.9, 1.3, 3), [-4.97, 1.2, -1.9], Math.PI / 2),
+    stage.place(windowFrame(1.5, 1.3, 2), [-4.97, 1.2, 3.7], Math.PI / 2),
+    stage.addProp('door', makeDoor(), [-4.96, 0, 1.9], Math.PI / 2),
+    stage.addProp('board', makeBlackboard(board), [-4.94, 1.15, 0.25], Math.PI / 2),
+  )
+  stage.addWall(
+    { x: 0, z: 1 },
+    ...withoutShadow(
+      stage.place(box([10.4, WALL_HEIGHT, 0.2], 0xf1e1c0), [0, WALL_HEIGHT / 2, 4.6]),
+      stage.place(box([10.4, 0.16, 0.3], TIMBER, [0, 0, 0], grain), [0, WALL_HEIGHT, 4.6]),
+      stage.place(box([10, 0.18, 0.06], DARK_WOOD), [0, 0.09, 4.47]),
+      stage.place(windowFrame(5, 1.35, 6), [0.2, 1.2, 4.47], Math.PI),
+      stage.place(makeBookshelf(), [0.2, 0, 4.35], Math.PI),
+    ),
+  )
+  stage.addWall(
+    { x: 1, z: 0 },
+    ...withoutShadow(
+      stage.place(box([0.2, WALL_HEIGHT, 9.9], 0xead3a4), [5.1, WALL_HEIGHT / 2, -0.25]),
+      stage.place(box([0.3, 0.16, 9.9], TIMBER, [0, 0, 0], grain), [5.1, WALL_HEIGHT, -0.25]),
+      stage.place(box([0.06, 0.18, 9.4], DARK_WOOD), [4.97, 0.09, -0.25]),
+      stage.place(makePans(), [4.94, 1.6, -2], -Math.PI / 2),
+      stage.place(makePicture(0.8, 1, 0x9fc4c4, 0x7c9c5d), [4.97, 1.45, 1.1], -Math.PI / 2),
+      stage.place(makePicture(0.95, 0.72, 0xf0d9a8, 0xc67f5d), [4.97, 1.6, 2.3], -Math.PI / 2),
+      stage.place(makeCoatHooks(), [4.95, 1.75, 3.65], -Math.PI / 2),
+    ),
+  )
 
   stage.place(makeFridge(), [-4.2, 0, -4.5])
   stage.place(makeKitchenCounter(), [0.9, 0, -4.5])
-  stage.place(makeShelf(), [3, 1.95, -4.85])
-  stage.place(windowFrame(1.9, 1.1, 3), [0.2, 1.5, -4.97])
-  stage.place(windowFrame(1.9, 1.3, 3), [-4.97, 1.2, -1.9], Math.PI / 2)
-  stage.place(windowFrame(1.5, 1.3, 2), [-4.97, 1.2, 3.7], Math.PI / 2)
-  stage.place(makeDoor(), [-4.96, 0, 1.9], Math.PI / 2)
-  stage.place(makeBlackboard(board), [-4.94, 1.15, 0.25], Math.PI / 2)
 
   stage.place(makeWorktable(cups, filled), [0.6, 0, -2])
   stage.place(makeCounter(), [1.7, 0, 0.6])
+  stage.addProp('coffee', makeCoffeeMaker(), [2.9, COUNTER_TOP, 0.6])
+  if (cooking) stage.place(makePuffs(6, 0.2, 1, STEAM), [-1.85, 1.5, -4.5])
   for (const x of [-0.4, 1.3, 3, 4.6]) stage.place(stool([0, 0, 0]), [x, 0, 1.4])
   stage.place(makeTable(), [-2.2, 0, 3])
   stage.place(makeTable(), [2.6, 0, 3])
@@ -94,22 +127,83 @@ function makeShelf(): THREE.Group {
   return shelf
 }
 
-function makeDoor(): THREE.Group {
-  return group(
-    box([1.3, 2.35, 0.08], DARK_WOOD),
-    box([1.08, 2.2, 0.1], 0x5f8f70, [0, 0, 0.02], { pattern: 'planks', scale: 0.27 }),
-    box([0.7, 0.8, 0.1], 0xf3d38b, [0, 1.15, 0.05]),
-    box([0.05, 0.8, 0.1], DARK_WOOD, [0, 1.15, 0.08]),
-    ball(0.055, 0xd8a24a, [0.42, 1, 0.12]),
+/** The sun shines from this side, so with shadows these walls would darken the whole room. */
+function withoutShadow(...things: THREE.Object3D[]): THREE.Object3D[] {
+  for (const thing of things) thing.traverse((part) => (part.castShadow = false))
+  return things
+}
+
+/** A long, low shelf with books, and a small plant at each end. */
+function makeBookshelf(): THREE.Group {
+  const colors = [0xb9696b, 0x7f97a0, 0xe0b354, 0x5f8f70, 0xe9dcc0, 0xc67f5d]
+  const shelf = group(
+    box([4.6, 0.06, 0.28], TIMBER, [0, 0.06, 0], { pattern: 'grain' }),
+    box([4.6, 0.06, 0.28], TIMBER, [0, 0.66, 0], { pattern: 'grain' }),
+    box([4.6, 0.6, 0.04], DARK_WOOD, [0, 0.08, -0.12]),
+    makePot(0.5, 0xc67f5d, 0x7c9c5d, [-1.95, 0.72, 0]),
+    makePot(0.45, 0x7f97a0, 0x88a765, [1.95, 0.72, 0]),
   )
+  for (const x of [-2.27, -0.76, 0.76, 2.27]) shelf.add(box([0.06, 0.66, 0.28], TIMBER, [x, 0, 0]))
+  for (const [section, count] of [[-1.5, 9], [0, 6], [1.5, 8]] as const) {
+    for (let i = 0; i < count; i += 1) {
+      shelf.add(box([0.11, 0.36 + 0.05 * ((i * 5) % 3), 0.2], colors[(i * 7 + count) % colors.length]!, [section - 0.6 + i * 0.13, 0.12, 0.01]))
+    }
+  }
+  return shelf
+}
+
+/** A landscape: sky and one hill. */
+function makePicture(width: number, height: number, sky: number, hill: number): THREE.Group {
+  return group(
+    box([width, height, 0.05], DARK_WOOD),
+    box([width - 0.14, height - 0.14, 0.02], sky, [0, 0.07, 0.03]),
+    part(new THREE.CircleGeometry((width - 0.14) / 2, 28, 0, Math.PI), hill, [0, 0.07, 0.045]),
+  )
+}
+
+function makeCoatHooks(): THREE.Group {
+  const hooks = group(box([1.3, 0.14, 0.05], TIMBER, [0, 0, 0], { pattern: 'grain' }))
+  for (const x of [-0.48, -0.16, 0.16, 0.48]) hooks.add(box([0.05, 0.05, 0.13], DARK_WOOD, [x, 0.03, 0.08]))
+  // A scarf over one of them.
+  hooks.add(box([0.17, 0.85, 0.05], 0xb9696b, [-0.48, -0.72, 0.1]), box([0.17, 0.62, 0.05], 0xc98484, [-0.42, -0.49, 0.15]))
+  return hooks
+}
+
+/** Pans hanging from a rail. */
+function makePans(): THREE.Group {
+  const iron = 0x4d5653
+  const rail = group(box([2.2, 0.06, 0.06], TIMBER, [0, 0.72, 0.04]))
+  for (const [x, radius, color] of [[-0.75, 0.3, iron], [0, 0.24, 0xc67f5d], [0.65, 0.2, 0x8e9a98]] as const) {
+    const pan = rod(radius, radius * 0.85, 0.09, color)
+    pan.rotation.x = Math.PI / 2
+    pan.position.set(x, 0.28 - radius, 0.08)
+    rail.add(pan, box([0.06, 0.45, 0.04], DARK_WOOD, [x, 0.27, 0.06]))
+  }
+  return rail
+}
+
+function makeDoor(): THREE.Group {
+  // Drawn around its hinge, on the side away from the usual camera, so an open door hides nobody.
+  const leaf = group(
+    box([1.08, 2.2, 0.1], 0x5f8f70, [-0.54, 0, 0], { pattern: 'planks', scale: 0.27 }),
+    box([0.7, 0.8, 0.1], 0xf3d38b, [-0.54, 1.15, 0.03]),
+    box([0.05, 0.8, 0.1], DARK_WOOD, [-0.54, 1.15, 0.06]),
+    ball(0.055, 0xd8a24a, [-0.96, 1, 0.1]),
+  )
+  leaf.name = 'leaf'
+  leaf.position.set(0.54, 0, 0.02)
+  const daylight = 0xcfe3ea
+  return group(box([1.3, 2.35, 0.08], DARK_WOOD), box([1.08, 2.2, 0.02], daylight, [0, 0, 0.035]), leaf)
 }
 
 /** Dark letters on cream, because the ink is always dark. */
 function makeBlackboard(lines: string[]): THREE.Group {
-  return group(
+  const board = group(
     box([1.15, 1.35, 0.06], DARK_WOOD),
     part(new THREE.PlaneGeometry(1, 1.2), SIGN, [0, 0.675, 0.04], { drawing: lettering(lines, 400, 480, 88) }),
   )
+  board.userData.showing = { lift: 0.15, grow: 1.35 } satisfies Showing
+  return board
 }
 
 /** The counter between the kitchen and the customers. */
@@ -123,9 +217,15 @@ function makeCounter(): THREE.Group {
     cup.position.set(x, COUNTER_TOP, 0.1)
     counter.add(cup)
   }
-  const iron = 0x4d5653
-  counter.add(rod(0.13, 0.17, 0.26, 0xb98457, [1.2, COUNTER_TOP, 0]), rod(0.17, 0.1, 0.16, iron, [1.2, COUNTER_TOP + 0.26, 0]), box([0.34, 0.03, 0.05], iron, [1.3, COUNTER_TOP + 0.45, 0]))
   return counter
+}
+
+function makeCoffeeMaker(): THREE.Group {
+  const iron = 0x4d5653
+  const steam = makePuffs(6, 0.15, 0.8, STEAM)
+  steam.position.y = 0.5
+  steam.name = 'steam'
+  return group(rod(0.13, 0.17, 0.26, 0xb98457), rod(0.17, 0.1, 0.16, iron, [0, 0.26, 0]), box([0.34, 0.03, 0.05], iron, [0.1, 0.45, 0]), steam)
 }
 
 function makeWorktable(cups: number, filled: number): THREE.Group {
@@ -142,19 +242,32 @@ function makeWorktable(cups: number, filled: number): THREE.Group {
 
 /** Rises from something burnt. */
 export function makeSmoke(): THREE.Group {
-  const id = nextId()
-  const puffs: [x: number, y: number, size: number][] = [[0, 0.12, 0.13], [0.1, 0.32, 0.17], [-0.04, 0.56, 0.21], [0.12, 0.84, 0.16]]
-  return group(rod(0.17, 0.17, 0.02, 0x2f2624), ...puffs.map(([x, y, size]) => ball(size, 0xa9a39c, [x, y, 0], { id })))
+  return group(rod(0.17, 0.17, 0.02, 0x2f2624), makePuffs(8, 0.27, 1.6, 0xa9a39c))
+}
+
+const STEAM = 0xf3efe6
+
+function makePuffs(count: number, size: number, height: number, color: number): Puffs {
+  const puffs = Array.from({ length: count }, () => ball(size, color, [0, 0, 0], { id: MIST }))
+  for (const puff of puffs) puff.castShadow = false
+  return new Puffs(puffs, height)
 }
 
 /** Lies on a table with its screen lit. */
 export function makePhone(): THREE.Group {
-  return group(box([0.24, 0.03, 0.44], 0x4d5653), box([0.2, 0.01, 0.38], 0xcfe3ea, [0, 0.03, 0]))
+  const phone = group(box([0.24, 0.03, 0.44], 0x4d5653), box([0.2, 0.01, 0.38], 0xcfe3ea, [0, 0.03, 0]))
+  phone.userData.showing = { lift: 0.35, grow: 2.2 } satisfies Showing
+  return phone
 }
 
 /** A sheet of paper on the counter, facing the camera. */
 export function makePaper(): THREE.Group {
   const sheet = box([0.5, 0.62, 0.02], 0xfffdf6)
   sheet.rotation.x = -0.75
-  return group(sheet)
+  const writing = part(new THREE.PlaneGeometry(0.46, 0.3), 0xfffdf6, [0, 0, 0.014], { drawing: lettering(['100'], 368, 240, 190) })
+  writing.name = 'writing'
+  sheet.add(writing)
+  const paper = group(sheet)
+  paper.userData.showing = { lift: 1.2, grow: 2.2 } satisfies Showing
+  return paper
 }

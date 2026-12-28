@@ -8,6 +8,8 @@
 !src
 !server
 !content/voice
+!content/music
+!content/sounds
 !content/voices.json
 !content/glossary.json
 !content/novel-kanji.json
