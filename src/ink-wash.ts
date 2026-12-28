@@ -1,6 +1,11 @@
 import * as THREE from 'three'
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js'
 
+/** How fast the clouds drift, in CSS pixels a second. */
+const CLOUD_SPEED = 14
+/** Slow clouds do not need more, and a low rate saves battery. */
+const SKY_FRAMES_PER_SECOND = 15
+
 const NOISE = /* glsl */ `
   float hash(vec2 p) {
     vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -75,6 +80,8 @@ interface Paint {
 let lastId = 0
 // Ids are stored as half floats, which are exact up to 2048.
 export const nextId = () => (lastId = (lastId % 2000) + 1)
+/** Smoke and steam have this id, which gets only a faint ink line. */
+export const MIST = 2040
 
 /** Writes shape (normal, id, depth) and flat colour. The light comes from a separate render. */
 export function paint({ color, pattern = 'none', scale = 0.3, drawing, solidInk = false, id = nextId() }: Paint): THREE.ShaderMaterial {
@@ -203,6 +210,37 @@ export function paint({ color, pattern = 'none', scale = 0.3, drawing, solidInk 
   })
 }
 
+/** Used by the room and by the sky, so that both are on the same paper. */
+const ON_PAPER = /* glsl */ `
+  uniform vec2 uSize;
+  uniform float uEvening;
+  uniform sampler2D tNoise;
+  varying vec2 vUv;
+
+  float fbm(vec2 p) {
+    return texture2D(tNoise, p / 32.0).r;
+  }
+
+  float noise(vec2 p) {
+    return texture2D(tNoise, p / 256.0).b;
+  }
+
+  const vec3 PAPER = vec3(0.972, 0.945, 0.882);
+
+  /** More pigment makes a watercolour deeper, not just darker. */
+  vec3 pigment(vec3 color, float density) {
+    return clamp(color - (color - color * color) * (density - 1.0), 0.0, 1.0);
+  }
+
+  float toothAt(vec2 p) {
+    return 0.6 * noise(p * 0.75) + 0.4 * noise(p * 0.33 + 5.0);
+  }
+
+  vec3 paperAt(vec2 p, float tooth) {
+    return PAPER * (0.955 + 0.06 * tooth) - 0.02 * smoothstep(0.55, 0.8, fbm(p * 0.006 + 60.0));
+  }
+`
+
 /** Draws a scene as ink lines and watercolour on paper. Every mesh needs a paint() material. */
 export class InkWash {
   readonly #renderer: THREE.WebGLRenderer
@@ -229,7 +267,7 @@ export class InkWash {
       tNoise: { value: this.#noise.texture },
       uSize: { value: new THREE.Vector2() },
       uPen: { value: 1 },
-      uCentre: { value: new THREE.Vector2(0.5, 0.5) },
+      uEvening: { value: 0 },
     },
     depthTest: false,
     depthWrite: false,
@@ -238,27 +276,11 @@ export class InkWash {
       uniform sampler2D tShape;
       uniform sampler2D tColor;
       uniform sampler2D tLight;
-      uniform vec2 uSize;
       uniform float uPen;
-      uniform vec2 uCentre;
-      uniform sampler2D tNoise;
-      varying vec2 vUv;
+      ${ON_PAPER}
 
-      float fbm(vec2 p) {
-        return texture2D(tNoise, p / 32.0).r;
-      }
-
-      float noise(vec2 p) {
-        return texture2D(tNoise, p / 256.0).b;
-      }
-
-      const vec3 PAPER = vec3(0.972, 0.945, 0.882);
       const vec3 INK = vec3(0.2, 0.15, 0.14);
-
-      /** More pigment makes a watercolour deeper, not just darker. */
-      vec3 pigment(vec3 color, float density) {
-        return clamp(color - (color - color * color) * (density - 1.0), 0.0, 1.0);
-      }
+      const float MIST = ${MIST}.0;
 
       vec2 wobble(vec2 p, float size, float seed) {
         return (texture2D(tNoise, (p + seed) / 32.0).rg - 0.5) * size;
@@ -270,8 +292,8 @@ export class InkWash {
         vec2 lineUv = (p + wobble(p * 0.03, 5.0 * uPen, 0.0)) / uSize;
         vec2 washUv = (p + wobble(p * 0.022, 8.0 * uPen, 90.0)) / uSize;
 
-        float tooth = 0.6 * noise(p * 0.75) + 0.4 * noise(p * 0.33 + 5.0);
-        vec3 paper = PAPER * (0.955 + 0.06 * tooth) - 0.02 * smoothstep(0.55, 0.8, fbm(p * 0.006 + 60.0));
+        float tooth = toothAt(p);
+        vec3 paper = paperAt(p, tooth);
 
         // Ink: look around in a circle for another object, or a fold in this one.
         vec4 here = texture2D(tShape, lineUv);
@@ -284,6 +306,7 @@ export class InkWash {
           vec4 there = texture2D(tShape, lineUv + vec2(cos(angle), sin(angle)) * reach / uSize);
           bool other = abs(there.z - here.z) > 0.5;
           float gap = abs(there.w - here.w);
+          if (max(here.z, there.z) > MIST - 0.5) { outline += other ? 0.16 : 0.0; continue; }
           if (other) outline += gap > 0.25 ? 1.0 : 0.72;
           else if (gap > 0.35) outline += 0.8;
           else if (length(there.xy - here.xy) > 0.28) fold += 1.0;
@@ -314,7 +337,7 @@ export class InkWash {
         float light = texture2D(tLight, washUv).r + (fbm(p * 0.018 + 33.0) - 0.5) * 0.3;
         vec3 tone = mix(vec3(0.56, 0.55, 0.72), vec3(0.85, 0.82, 0.87), smoothstep(0.34, 0.5, light));
         tone = mix(tone, vec3(1.05, 1.04, 1.0), smoothstep(0.66, 0.86, light));
-        color = min(color * tone, 1.0);
+        color = min(color * tone * mix(vec3(1.0), vec3(1.07, 0.85, 0.68), uEvening), 1.0);
 
         float pool = fbm(p * 0.011 + 7.0);
         float density = 1.0 + (pool - 0.5) * 2.0 + (tooth - 0.5) * 0.55 + smoothstep(0.02, 0.4, edge) * 0.6;
@@ -323,20 +346,80 @@ export class InkWash {
         float thin = smoothstep(0.56, 0.8, fbm(p * 0.016 + 120.0)) * smoothstep(0.6, 0.9, light);
         color = mix(color, paper, 0.08 + 0.5 * thin);
 
-        // A loose wash behind everything.
-        vec2 fromCentre = (p - uCentre * uSize) / min(uSize.x * 1.35, uSize.y * 1.25);
-        float distance = length(fromCentre * vec2(0.92, 1.12)) + (fbm(p * 0.007 + 200.0) - 0.5) * 0.42;
-        float splash = 1.0 - smoothstep(0.53, 0.56, distance);
-        vec3 sky = mix(vec3(0.72, 0.82, 0.83), vec3(0.93, 0.83, 0.7), smoothstep(0.35, 0.65, fbm(p * 0.004 + 300.0)));
-        float rim = smoothstep(0.47, 0.54, distance) * splash;
-        vec3 background = mix(paper, pigment(sky, 0.7 + 0.9 * pool + 0.5 * rim + 0.3 * tooth) * (paper / PAPER), splash * 0.62);
-
-        vec3 result = mix(background, color * (0.97 + 0.05 * tooth), covered);
-        gl_FragColor = vec4(mix(result, INK, clamp(ink, 0.0, 1.0)), 1.0);
+        // Only the room. The alpha says how much of the sky it hides.
+        ink = clamp(ink, 0.0, 1.0);
+        vec3 room = color * (0.97 + 0.05 * tooth) * covered;
+        gl_FragColor = vec4(mix(room, INK, ink), mix(covered, 1.0, ink));
       }
     `,
   })
   readonly #quad = new FullScreenQuad(this.#picture)
+  /** The finished room. The sky moves behind it without drawing the room again. */
+  readonly #room = new THREE.WebGLRenderTarget(1, 1, {
+    type: THREE.HalfFloatType,
+    minFilter: THREE.NearestFilter,
+    magFilter: THREE.NearestFilter,
+    depthBuffer: false,
+  })
+  readonly #sky = new THREE.ShaderMaterial({
+    uniforms: {
+      tRoom: { value: this.#room.texture },
+      tNoise: { value: this.#noise.texture },
+      // The same objects as in the room, so they always have the same values.
+      uSize: this.#picture.uniforms.uSize!,
+      uEvening: this.#picture.uniforms.uEvening!,
+      uDrift: { value: 0 },
+    },
+    depthTest: false,
+    depthWrite: false,
+    vertexShader: FULL_SCREEN,
+    fragmentShader: /* glsl */ `
+      uniform sampler2D tRoom;
+      uniform float uDrift;
+      ${ON_PAPER}
+
+      /** Blue paint on wet paper. The clouds are where the paper was left bare. */
+      vec3 clearSky(vec2 p, float tooth, vec3 paper) {
+        float pool = fbm(p * 0.011 + 7.0);
+        // Two layers at different speeds, so the clouds slowly change shape as they drift.
+        vec2 far = (p - vec2(uDrift, 0.0)) * vec2(0.0026, 0.0056);
+        vec2 near = (p - vec2(uDrift * 1.5, 0.0)) * vec2(0.007, 0.012);
+        float cloud = 0.7 * fbm(far + 150.0) + 0.3 * fbm(near + 20.0);
+        float height = vUv.y;
+        float bare = smoothstep(0.45, 0.6, cloud);
+        // Paint collects where it meets a cloud.
+        float cloudEdge = smoothstep(0.38, 0.47, cloud) * (1.0 - bare);
+
+        // The low sky turns gold first. Blue mixed straight into mauve is grey, which looks like bad weather.
+        float gold = smoothstep(0.0, 0.5, uEvening);
+        vec3 high = mix(vec3(0.6, 0.76, 0.85), vec3(0.72, 0.62, 0.7), uEvening);
+        vec3 low = mix(vec3(0.84, 0.88, 0.85), vec3(0.97, 0.76, 0.58), gold);
+        vec3 blue = mix(low, high, smoothstep(0.35 + 0.2 * gold, 1.0 + 0.1 * gold, height));
+        blue = pigment(blue, 0.7 + 0.8 * pool + 0.2 * cloudEdge + 0.3 * tooth) * (paper / PAPER);
+        // A cloud keeps a little colour in its shaded parts, and is peach in the evening.
+        vec3 cloudColor = paper * mix(vec3(1.0), vec3(1.0, 0.93, 0.85), gold);
+        cloudColor = mix(cloudColor, blue, 0.3 * smoothstep(0.45, 0.7, fbm(near * 1.3 + 70.0)));
+        // The paint runs out beside the room. With sky under the floor, the room would seem to fly.
+        // This edge only creeps, like water in paper.
+        float creep = 0.06 * (fbm(vec2(uDrift * 0.004, 40.0) + p * 0.003) - 0.5);
+        float painted = smoothstep(0.2, 0.62, height + (fbm(p * 0.006 + 240.0) - 0.5) * 0.35 + creep);
+        return mix(paper, mix(blue, cloudColor, bare * 0.9), painted * 0.62);
+      }
+
+      void main() {
+        vec2 p = vUv * uSize;
+        float tooth = toothAt(p);
+        vec3 paper = paperAt(p, tooth);
+        vec3 sky = clearSky(p, tooth, paper);
+        vec4 room = texture2D(tRoom, vUv);
+        gl_FragColor = vec4(room.rgb + sky * (1.0 - room.a), 1.0);
+      }
+    `,
+  })
+  readonly #skyQuad = new FullScreenQuad(this.#sky)
+  readonly #reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+  #lastSkyFrame = 0
+  #hasRoom = false
 
   constructor(renderer: THREE.WebGLRenderer) {
     this.#renderer = renderer
@@ -345,6 +428,29 @@ export class InkWash {
     noise.render(renderer)
     renderer.setRenderTarget(null)
     noise.material.dispose()
+    requestAnimationFrame(this.#moveSky)
+  }
+
+  #moveSky = (now: number): void => {
+    requestAnimationFrame(this.#moveSky)
+    if (now - this.#lastSkyFrame < 1000 / SKY_FRAMES_PER_SECOND - 3) return
+    // After a pause, such as a hidden tab, the clouds should not jump.
+    const seconds = Math.min(0.1, (now - this.#lastSkyFrame) / 1000)
+    this.#lastSkyFrame = now
+    if (!this.#hasRoom || this.#reducedMotion.matches) return
+    this.#sky.uniforms.uDrift!.value += CLOUD_SPEED * seconds
+    this.#drawOnScreen()
+  }
+
+  #drawRoom(): void {
+    this.#renderer.setRenderTarget(this.#room)
+    this.#quad.render(this.#renderer)
+    this.#renderer.setRenderTarget(null)
+  }
+
+  #drawOnScreen(): void {
+    this.#renderer.setRenderTarget(null)
+    this.#skyQuad.render(this.#renderer)
   }
 
   /** pixelsPerUnit is how big one unit of the scene is on screen. Smaller drawings get a finer pen. */
@@ -353,13 +459,14 @@ export class InkWash {
     const detail = Math.max(2, pixelRatio)
     this.#shape.setSize(width * detail, height * detail)
     this.#light.setSize(width * pixelRatio, height * pixelRatio)
+    this.#room.setSize(Math.floor(width * pixelRatio), Math.floor(height * pixelRatio))
     this.#picture.uniforms.uSize!.value.set(width, height)
     this.#picture.uniforms.uPen!.value = THREE.MathUtils.clamp(pixelsPerUnit / 64, 0.55, 1.4)
   }
 
-  /** The point on screen, from 0 to 1, that the background wash spreads from. */
-  setCentre(x: number, y: number): void {
-    this.#picture.uniforms.uCentre!.value.set(x, y)
+  /** 0 is day and 1 is late evening. */
+  setEvening(amount: number): void {
+    this.#picture.uniforms.uEvening!.value = amount
   }
 
   render(scene: THREE.Scene, camera: THREE.Camera): void {
@@ -376,7 +483,8 @@ export class InkWash {
     renderer.render(scene, camera)
     scene.overrideMaterial = null
 
-    renderer.setRenderTarget(null)
-    this.#quad.render(renderer)
+    this.#drawRoom()
+    this.#hasRoom = true
+    this.#drawOnScreen()
   }
 }

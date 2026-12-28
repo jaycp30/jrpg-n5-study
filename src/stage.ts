@@ -291,7 +291,6 @@ export class Stage {
     this.#renderer.setPixelRatio(pixelRatio)
     this.#renderer.setSize(width, height, false)
     this.#inkWash.setSize(width, height, pixelRatio, height / viewHeight)
-    this.#inkWash.setCentre(0.5, 1 - fromTop)
     this.#draw()
   }
 

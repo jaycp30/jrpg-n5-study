@@ -48,6 +48,8 @@ Ticked when I can explain the item myself, not when it is built.
 - [ ] How the shader finds where to put an ink line
 - [ ] Why the noise is calculated once and stored, and what that did to the drawing time
 - [ ] Why the hand-drawn border is a separate layer behind the text
+- [ ] Why the sky can move without the room being drawn again, and what the stored room's alpha is for
+- [ ] Why the sky fades to bare paper beside the room
 
 ## Phase 3b: people who answer back
 
