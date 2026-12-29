@@ -13,7 +13,7 @@
     "test": "vitest run",
     "glossary": "node tools/glossary.ts",
     "kanji": "node tools/kanji.ts",
-    "voices": "docker compose up -d voicevox && node tools/voices.ts && docker compose rm -sf voicevox"
+    "voices": "docker compose up -d voicevox && { node tools/voices.ts; result=$?; docker compose rm -sf voicevox; exit $result; }"
   },
   "dependencies": {
     "@hono/node-server": "2.2.0",

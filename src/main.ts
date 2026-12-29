@@ -28,7 +28,12 @@ const places = find(document, '#places')
 const card = find(document, '#card')
 const progress = new KanjiProgress(find(document, '#kanji-met'))
 
-const story = new URLSearchParams(location.search).has('town') ? undefined : await loadStory()
+const story = new URLSearchParams(location.search).has('town') ? undefined : await loadStory().catch((error) => {
+  places.hidden = true
+  showCard({ small: '', title: 'よみこめません', english: 'The story could not be loaded', button: 'もういちど', onClick: () => location.reload() })
+  // Nothing below works without the story, so stop here. This also logs the reason.
+  throw error
+})
 
 // The signs are drawn with this font, so it has to be ready first.
 const signs = `カフェぶんぼうぐおかしコーヒーちゃケーキ${story?.scenes.flatMap(({ board }) => board).join('') ?? ''}`

@@ -90,3 +90,10 @@ Ticked when I can explain the item myself, not when it is built.
 - [ ] Why the portraits are HTML on top of the canvas and not part of the Three.js scene
 - [ ] How the game knows who stands on the right when three people talk
 - [ ] Why a line without a speaker matched the paper, and what fixed it
+
+## Fixes from the code review
+
+- [ ] Why files in `/assets/` can be kept for a year, but `index.html` must be checked every time
+- [ ] Why sound files are not compressed, although the script shrinks to about a quarter
+- [ ] Why the voice list is written before the old audio is deleted, and what went wrong in the other order
+- [ ] Why selecting text also counts as a click, and why つぎ must ignore that rule

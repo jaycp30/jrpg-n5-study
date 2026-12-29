@@ -65,7 +65,8 @@ export class DialogueBox {
 
     root.addEventListener('click', (event) => {
       const onOtherControl = event.target instanceof Element && event.target.closest('.audio, .answer, .replies, .meaning, [role=button]')
-      const selectingText = !document.getSelection()?.isCollapsed
+      // Dragging over the text to select it also ends in a click. A press of the button is always meant.
+      const selectingText = !document.getSelection()?.isCollapsed && event.target !== this.#next
       if (!onOtherControl && !selectingText) this.advance()
     })
     const replay = find(root, '.replay')

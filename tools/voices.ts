@@ -24,6 +24,7 @@ const ENGINE = process.env.VOICEVOX_URL ?? 'http://127.0.0.1:50021'
 const content = resolve(process.env.CONTENT ?? 'content')
 const dialogueFolder = join(content, 'dialogue')
 const voiceFolder = join(content, 'voice')
+const listFile = join(voiceFolder, 'index.json')
 const voices: Voices = JSON.parse(readFileSync(join(content, 'voices.json'), 'utf8'))
 
 async function call(path: string, init?: RequestInit): Promise<Response> {
@@ -76,17 +77,27 @@ async function makeAudio(job: VoiceJob, output: string, speaker: number): Promis
   console.log(`${basename(output)}  ${job.character}  ${spoken}`)
 }
 
+/** The town's audio is bundled into the game. A story is read while the game runs, so it needs a list. */
+function writeList(): void {
+  if (!process.env.CONTENT) return
+  const characters = [...new Set(Object.values(voices).map(({ character }) => character))]
+  // Without conversations that have no audio yet, or that no longer exist.
+  const current = Object.fromEntries(names.filter((name) => files[name]).map((name) => [name, files[name]]))
+  writeFileSync(listFile, `${JSON.stringify({ files: current, characters }, null, 2)}\n`)
+}
+
 await waitForEngine()
 const ids = await styleIds()
-const files: Record<string, string[]> = {}
+const names = readdirSync(dialogueFolder).map((file) => basename(file, '.json'))
+// Starts with the audio from the last run, which stays in use until its conversation is done.
+const files: Record<string, string[]> = existsSync(listFile) ? JSON.parse(readFileSync(listFile, 'utf8')).files : {}
 
-for (const dialogueFile of readdirSync(dialogueFolder)) {
-  const conversation: Conversation = JSON.parse(readFileSync(join(dialogueFolder, dialogueFile), 'utf8'))
-  const folder = join(voiceFolder, basename(dialogueFile, '.json'))
+for (const name of names) {
+  const conversation: Conversation = JSON.parse(readFileSync(join(dialogueFolder, `${name}.json`), 'utf8'))
+  const folder = join(voiceFolder, name)
   mkdirSync(folder, { recursive: true })
 
   const jobs = allLines(conversation).map((line, index) => voiceJob(voices, line, index))
-  files[basename(dialogueFile, '.json')] = jobs.map(({ file }) => file)
   for (const job of jobs) {
     const output = join(folder, job.file)
     if (existsSync(output)) continue
@@ -95,14 +106,11 @@ for (const dialogueFile of readdirSync(dialogueFolder)) {
     await makeAudio(job, output, speaker)
   }
 
-  const current = new Set(jobs.map(({ file }) => file))
+  // The list changes before any old file goes, so it is right even if a later line stops this script.
+  files[name] = jobs.map(({ file }) => file)
+  writeList()
+  const current = new Set(files[name])
   for (const file of readdirSync(folder)) {
     if (file.endsWith('.mp3') && !current.has(file)) rmSync(join(folder, file))
   }
-}
-
-// The town's audio is bundled into the game. A story is read while the game runs, so it needs a list.
-if (process.env.CONTENT) {
-  const characters = [...new Set(Object.values(voices).map(({ character }) => character))]
-  writeFileSync(join(voiceFolder, 'index.json'), `${JSON.stringify({ files, characters }, null, 2)}\n`)
 }
