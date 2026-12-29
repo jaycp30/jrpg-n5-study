@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { ball, box, CREAM, DARK_WOOD, group, lettering, makeCup, makePot, makeTable, part, rod, SIGN, stool, TIMBER, windowFrame } from './models.ts'
+import { ball, box, CREAM, DARK_WOOD, flattenShading, group, lettering, makeCup, makePot, makeTable, part, rod, SIGN, stool, TIMBER, windowFrame } from './models.ts'
 import { Puffs, type Showing } from './acting.ts'
 import { MIST } from './ink-wash.ts'
 import type { Stage, View } from './stage.ts'
@@ -115,7 +115,9 @@ function makeKitchenCounter(): THREE.Group {
 
 function makeEggs(): THREE.Group {
   const tray = group(box([0.62, 0.06, 0.46], 0xb9b3a8))
-  for (let i = 0; i < 12; i += 1) tray.add(part(new THREE.SphereGeometry(0.066, 14, 10).scale(1, 1.25, 1), 0xf3dcc0, [((i % 4) - 1.5) * 0.145, 0.11, (Math.floor(i / 4) - 1) * 0.145]))
+  const egg = new THREE.SphereGeometry(0.066, 14, 10).scale(1, 1.25, 1)
+  flattenShading(egg)
+  for (let i = 0; i < 12; i += 1) tray.add(part(egg, 0xf3dcc0, [((i % 4) - 1.5) * 0.145, 0.11, (Math.floor(i / 4) - 1) * 0.145]))
   tray.position.set(1.25, 1.02, 0)
   return tray
 }

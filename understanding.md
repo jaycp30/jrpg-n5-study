@@ -50,6 +50,9 @@ Ticked when I can explain the item myself, not when it is built.
 - [ ] Why the hand-drawn border is a separate layer behind the text
 - [ ] Why the sky can move without the room being drawn again, and what the stored room's alpha is for
 - [ ] Why the sky fades to bare paper beside the room
+- [ ] Why wood grain thinner than a pixel turned into dots, and why the line is now measured in pixels
+- [ ] Why the eggs turned black although their colour and light were right
+- [ ] Why 25% fewer draw calls did not make the game noticeably faster
 
 ## Phase 3b: people who answer back
 

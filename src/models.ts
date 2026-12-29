@@ -21,11 +21,19 @@ const LEAF = 0x7f9f62
 const GLASS = 0x9fc4c4
 
 export function part(geometry: THREE.BufferGeometry, color: number, position: Vector = [0, 0, 0], look: Look = {}): THREE.Mesh {
-  const mesh = new THREE.Mesh(geometry, paint({ color, ...look }))
+  const mesh = new THREE.Mesh(geometry, paint({ color, ...look, along: longestSide(geometry) }))
   mesh.position.set(...position)
   mesh.castShadow = true
   mesh.receiveShadow = true
   return mesh
+}
+
+/** Wood grain runs this way: 0 is x, 1 is y and 2 is z. */
+function longestSide(geometry: THREE.BufferGeometry): number {
+  geometry.computeBoundingBox()
+  const sides = geometry.boundingBox!.getSize(new THREE.Vector3()).toArray()
+  // A round table top is not exactly as wide as it is deep.
+  return sides.findIndex((side) => side > Math.max(...sides) * 0.98)
 }
 
 /** The position is the centre of the base. */
@@ -465,8 +473,8 @@ function makeHand(side: number): THREE.Group {
   return group(part(mitten, SKIN, [0, 0, 0.065]), part(thumb, SKIN, [0, 0, 0.065]))
 }
 
-/** The ink wash draws a line where a surface turns quickly, which would cover something as small as a thumb. */
-function flattenShading(geometry: THREE.BufferGeometry): void {
+/** The ink wash draws a line where a surface turns quickly, which would cover something as small as a thumb or an egg. */
+export function flattenShading(geometry: THREE.BufferGeometry): void {
   const normals = geometry.getAttribute('normal')
   const normal = new THREE.Vector3()
   for (let i = 0; i < normals.count; i += 1) {

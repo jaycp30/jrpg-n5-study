@@ -69,6 +69,8 @@ interface Paint {
   pattern?: Pattern
   /** Size of one plank, tile or stone. */
   scale?: number
+  /** The way wood grain runs: 0 is x, 1 is y and 2 is z. */
+  along?: number
   /** Dark areas of this picture are drawn in ink. */
   drawing?: THREE.Texture
   /** Fill the whole part with ink. */
@@ -84,7 +86,7 @@ export const nextId = () => (lastId = (lastId % 2000) + 1)
 export const MIST = 2040
 
 /** Writes shape (normal, id, depth) and flat colour. The light comes from a separate render. */
-export function paint({ color, pattern = 'none', scale = 0.3, drawing, solidInk = false, id = nextId() }: Paint): THREE.ShaderMaterial {
+export function paint({ color, pattern = 'none', scale = 0.3, along = 0, drawing, solidInk = false, id = nextId() }: Paint): THREE.ShaderMaterial {
   const { r, g, b } = new THREE.Color(color).getRGB({ r: 0, g: 0, b: 0 }, THREE.SRGBColorSpace)
   return new THREE.ShaderMaterial({
     glslVersion: THREE.GLSL3,
@@ -94,6 +96,7 @@ export function paint({ color, pattern = 'none', scale = 0.3, drawing, solidInk 
       uId: { value: id },
       uPattern: { value: PATTERNS.indexOf(pattern) },
       uScale: { value: scale },
+      uAlong: { value: along },
       uDrawing: { value: drawing ?? null },
       uHasDrawing: { value: drawing !== undefined },
       uSolidInk: { value: solidInk },
@@ -120,6 +123,7 @@ export function paint({ color, pattern = 'none', scale = 0.3, drawing, solidInk 
       uniform float uId;
       uniform int uPattern;
       uniform float uScale;
+      uniform int uAlong;
       uniform sampler2D uDrawing;
       uniform bool uHasDrawing;
       uniform bool uSolidInk;
@@ -181,8 +185,13 @@ export function paint({ color, pattern = 'none', scale = 0.3, drawing, solidInk 
           ink = line(stone.x * uScale * 0.6);
           shade = 0.88 + 0.2 * stone.y;
         } else if (uPattern == 4) {
-          float lines = fract(5.0 * noise(vec2(p.x * 1.2, p.y * 9.0) / max(uScale, 0.01) * 0.3));
-          ink = 0.7 * smoothstep(0.9, 0.97, lines);
+          vec2 q = facing.y > max(facing.x, facing.z) ? (uAlong == 2 ? p.yx : p) : uAlong == 1 ? p.yx : p;
+          float rings = 5.0 * noise(vec2(q.x * 1.2, q.y * 9.0) / max(uScale, 0.01) * 0.3);
+          // Measured in pixels, because a line thinner than a pixel breaks up into dots.
+          float perPixel = fwidth(rings);
+          float distance = abs(fract(rings + 0.5) - 0.5) / max(perPixel, 0.004);
+          // Lines that are too close together would run into one dark patch.
+          ink = 0.6 * (1.0 - smoothstep(0.6, 1.5, distance)) * (1.0 - smoothstep(0.12, 0.3, perPixel));
         } else if (uPattern == 5) {
           vec2 q = bent / uScale;
           vec2 cell = floor(q);
@@ -423,6 +432,8 @@ export class InkWash {
 
   constructor(renderer: THREE.WebGLRenderer) {
     this.#renderer = renderer
+    // Only the light needs the shadows. Otherwise they are drawn again for the shapes.
+    renderer.shadowMap.autoUpdate = false
     const noise = new FullScreenQuad(new THREE.ShaderMaterial({ vertexShader: FULL_SCREEN, fragmentShader: NOISE_TEXTURE }))
     renderer.setRenderTarget(this.#noise)
     noise.render(renderer)
@@ -477,6 +488,7 @@ export class InkWash {
     renderer.render(scene, camera)
 
     scene.overrideMaterial = this.#white
+    renderer.shadowMap.needsUpdate = true
     renderer.setClearColor(0xffffff, 1)
     renderer.setRenderTarget(this.#light)
     renderer.clear()

@@ -92,6 +92,7 @@ Each choice needs at least two replies that fit, and every reply starts with a �
 - Built 2026-12-28: hair made of pointed locks in seven styles (`src/hair.ts`), after a style sheet the user supplied, and hands with a thumb. A new style is a new list of locks
 - One drawing takes about 20 ms in a 1280 by 800 window and 28 ms at 2500 by 1400 (M2). The stage draws at most 30 times a second, only when something changes, and never in a hidden tab
 - Built 2026-12-28: a clear sky behind every place, because the story says いい てんき (`src/ink-wash.ts`). The clouds drift at 14 px a second, the colours follow the scene's `evening`, and reduced motion keeps them still. The finished room is stored, so the sky can be painted 15 times a second without drawing the room again. Other weather waits for an episode that needs it
+- Fixed 2026-12-29: wood grain is measured in pixels, so it no longer breaks up into dots, and it runs along the longest side of each part. Eggs use `flattenShading`, or they turn black from behind. The shadow map is drawn once per picture instead of twice (638 draw calls instead of 850). Instancing was checked and is not needed
 - Decided 2026-12-27: sound effects come from Earshot, only those rebuilt from recordings, except the star's note. Pixelfx was tried and left out, because pixel art clashes with ink and watercolour
 - Decided 2026-12-27: in the story the camera only moves when the player turns the room, and always shows the whole café. Only the town still moves to the person who is talking
 - Built 2026-12-28: the café turns in quarters, with two buttons or Q and E (`turnRoom` in `src/stage.ts`). The walls near the camera are hidden with everything on them (`addWall`). If the door or the board moves while its wall is hidden, the room turns back to the usual view. The two walls on the sun's side cast no shadow, or they would darken the room. The town does not turn, because its shops have no backs
@@ -110,7 +111,7 @@ Each choice needs at least two replies that fit, and every reply starts with a �
 - For a new person: attach `private/reference/minato.png` as the style guide, adapt a `*-prompt.txt` beside it, and cut the sheet with `cut-sheet.py`. The first, cuter set is in `private/reference/first-style/`
 
 ### Phase 3e: mini-games in the story
-Proposed 2026-12-28, not built: matching kana tiles while the puddings are made. Each match makes 10 puddings.
+Planned 2026-12-28 and parked 2026-12-29 before any code was written: matching kana tiles while the puddings are made. Each match makes 10 puddings.
 - Three rounds, to fit the numbers already in the story: 3 matches (0 to 30), 5 (30 to 80), 2 (80 to 100)
 - Tiles are short words from the story: hiragana and romaji, then katakana and romaji, then hiragana and katakana
 - The cups on the worktable fill with each match. A few tiles have no partner, or the last pair would solve itself
