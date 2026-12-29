@@ -2,6 +2,7 @@
   --ink: #3b2c2a;
   --paper: #fdf6e6;
   --accent: #a8382e;
+  --pressed: #f3dfae;
   --portrait: min(33dvh, 21vw);
   --dialogue: min(46rem, 100vw - 2 * var(--portrait) - 1rem);
   font-family: 'Klee One', serif;
@@ -546,6 +547,23 @@ body:not(.show-furigana) rt {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+}
+
+/* A thick lower edge, so the button has somewhere to go when it is pressed. */
+#dialogue footer button {
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+#dialogue footer button:active {
+  background: var(--pressed);
+  box-shadow: none;
+  transform: translateY(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #dialogue footer button:active {
+    transform: none;
+  }
 }
 
 .count {

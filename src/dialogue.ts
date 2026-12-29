@@ -9,6 +9,13 @@ import { Writer } from './writer.ts'
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 
+/** The button springs back up. Used for every way to press it, because CSS :active misses the Enter key. */
+function springBack(button: HTMLElement): void {
+  if (reducedMotion.matches) return
+  const pressed = { transform: 'translateY(3px)', boxShadow: '0 0 0 var(--ink)', background: 'var(--pressed)' }
+  button.animate([pressed, { ...pressed, offset: 0.35 }, { transform: 'translateY(-1.5px)', offset: 0.7 }, {}], { duration: 220, easing: 'ease-out' })
+}
+
 interface DialogueEvents {
   /** Runs when a line becomes visible, with its plain text. */
   onRead: (text: string) => void
@@ -61,8 +68,16 @@ export class DialogueBox {
       const selectingText = !document.getSelection()?.isCollapsed
       if (!onOtherControl && !selectingText) this.advance()
     })
-    find(root, '.replay').addEventListener('click', () => this.#replay())
-    find(root, '.slow').addEventListener('click', () => this.#replay({ slow: true }))
+    const replay = find(root, '.replay')
+    replay.addEventListener('click', () => {
+      springBack(replay)
+      this.#replay()
+    })
+    const slow = find(root, '.slow')
+    slow.addEventListener('click', () => {
+      springBack(slow)
+      this.#replay({ slow: true })
+    })
     find(root, '.answer').addEventListener('submit', (event) => {
       event.preventDefault()
       this.#checkAnswer()
@@ -108,6 +123,7 @@ export class DialogueBox {
 
   advance(): void {
     if (this.#isChoosing) return
+    springBack(this.#next)
     if (this.#writer.isWriting) {
       this.#writer.finish()
       this.#next.focus()
