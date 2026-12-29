@@ -38,6 +38,12 @@ const server = serve(
   ({ address, port }) => console.log(`Listening on http://${address}:${port}`),
 )
 
+/** Docker kills the container after 10 seconds, so downloads get less than that to finish. */
+const SHUTDOWN_TIME = 5000
+
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
-  process.on(signal, () => server.close(() => process.exit(0)))
+  process.on(signal, () => {
+    server.close(() => process.exit(0))
+    setTimeout(() => process.exit(0), SHUTDOWN_TIME)
+  })
 }

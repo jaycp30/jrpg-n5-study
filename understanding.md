@@ -97,3 +97,8 @@ Ticked when I can explain the item myself, not when it is built.
 - [ ] Why sound files are not compressed, although the script shrinks to about a quarter
 - [ ] Why the voice list is written before the old audio is deleted, and what went wrong in the other order
 - [ ] Why selecting text also counts as a click, and why つぎ must ignore that rule
+- [ ] Why switching off "listen first" must look at the line on screen and not only at the other switch
+- [ ] Why `server.close()` alone can wait forever, and why the limit is 5 seconds and not 15
+- [ ] Why a switch counted as typing, and what tells a text box and a checkbox apart
+- [ ] Why writing to a temporary name and then renaming is safer than writing to the final name
+- [ ] Why replacing every 日 with one reading rejects a correct answer, and what comparing it in place changes

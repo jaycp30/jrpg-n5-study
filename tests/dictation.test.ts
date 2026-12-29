@@ -36,6 +36,13 @@ describe('checkDictation', () => {
     expect(checkDictation('皆さん、また明日', '[1:みなさん]、[2:また あした]').correct).toBe(true)
   })
 
+  it('accepts a kanji that has two readings in one line', () => {
+    const line = '[1:{日|ひ}が] [2:{三|みっ}{日|か}]'
+    for (const answer of ['日が三日', 'ひが三日', '日がみっか', 'ひがみっか']) expect(checkDictation(answer, line).correct).toBe(true)
+    expect(shown('日が三', line)).toBe('ひがみっ＿')
+    expect(shown('日三日', line)).toBe('ひ＿みっか')
+  })
+
   it('treats small and full-size kana as different', () => {
     expect(checkDictation('もつて', '[1:もって]').correct).toBe(false)
   })

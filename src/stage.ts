@@ -144,7 +144,8 @@ export class Stage {
     })
     new ResizeObserver(() => this.#resize()).observe(canvas)
     document.addEventListener('keydown', ({ key, target }) => {
-      if (!(key in DIRECTIONS) || target instanceof HTMLInputElement || !this.#canWalk) return
+      const isTyping = target instanceof HTMLInputElement && target.type === 'text'
+      if (!(key in DIRECTIONS) || isTyping || !this.#canWalk) return
       this.#keys.add(key)
       this.#stopAt()
       this.#startMoving()

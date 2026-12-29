@@ -4,7 +4,7 @@
  * For a story in another folder: CONTENT=private/story npm run voices
  */
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { allLines, type Conversation } from '../src/conversation.ts'
@@ -71,9 +71,12 @@ async function makeAudio(job: VoiceJob, output: string, speaker: number): Promis
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ ...audioQuery, volumeScale: job.volume ?? audioQuery.volumeScale }),
   })
-  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', 'pipe:0', '-ac', '1', '-b:a', '64k', output], {
+  // A file with its final name is never made again, so it only gets that name once it is complete.
+  const unfinished = `${output}.part`
+  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', 'pipe:0', '-ac', '1', '-b:a', '64k', '-f', 'mp3', unfinished], {
     input: Buffer.from(await wav.arrayBuffer()),
   })
+  renameSync(unfinished, output)
   console.log(`${basename(output)}  ${job.character}  ${spoken}`)
 }
 
@@ -111,6 +114,6 @@ for (const name of names) {
   writeList()
   const current = new Set(files[name])
   for (const file of readdirSync(folder)) {
-    if (file.endsWith('.mp3') && !current.has(file)) rmSync(join(folder, file))
+    if (/\.mp3(\.part)?$/.test(file) && !current.has(file)) rmSync(join(folder, file))
   }
 }

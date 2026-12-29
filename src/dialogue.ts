@@ -103,13 +103,16 @@ export class DialogueBox {
   /** Hides each new line until it has been heard. */
   set listenFirst(on: boolean) {
     this.#listenFirst = on
-    if (!on && this.#isTextHidden && !this.#line.typed) this.#revealText()
+    // While the line is being typed, its text is the answer.
+    if (!on && this.#isTextHidden && !this.#isTyping) this.#revealText()
   }
 
   /** Hides each new line and asks for it to be typed. */
   set dictation(on: boolean) {
     this.#dictation = on
-    if (!on && this.#isTextHidden && !this.#line.typed) this.#revealText()
+    if (on || !this.#isTextHidden || this.#line.typed) return
+    if (this.#listenFirst) this.#root.classList.remove('typing')
+    else this.#revealText()
   }
 
   /** A story without voices has no audio addresses at all. */
@@ -151,6 +154,10 @@ export class DialogueBox {
 
   get #isTextHidden(): boolean {
     return this.#root.classList.contains('text-hidden')
+  }
+
+  get #isTyping(): boolean {
+    return this.#root.classList.contains('typing')
   }
 
   #revealText(): void {
