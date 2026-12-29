@@ -11,7 +11,7 @@ A small JRPG-style town for practising beginner Japanese (JLPT N5) by reading, l
 - **Word meanings**: click a phrase to see each word in it.
 - **Listening**: every line has a voice. You can replay it, slow it down, or hide the text until you have heard it.
 - **Dictation**: type what you hear and see which characters are missing.
-- **Kanji counter**: shows how much of one web novel's kanji you have met so far.
+- **Kanji counter**: shows how much of the kanji in the web novel [『知らないのは店主だけ。』](https://kakuyomu.jp/works/2912051607518689276) you have met so far.
 
 The scenery and people are built in code with Three.js and drawn with a shader that imitates ink and watercolour.
 
@@ -96,6 +96,14 @@ The game is then at <http://127.0.0.1:5173> and reloads when you save a file.
 | `tests/` | Tests for the code and the content |
 
 ## Credits
+
+### The novel
+
+This game was made to help its developer read [『知らないのは店主だけ。』](https://kakuyomu.jp/works/2912051607518689276) by **天宮涙花**, a web novel on Kakuyomu. The vocabulary and kanji are chosen from it.
+
+A separate café story, based on the first episode, was made and shown with the author's kind permission. It is not included in this repository, and neither is any text from the novel. Thank you, 天宮涙花さん!
+
+### Everything else
 
 Voices: VOICEVOX:四国めたん, VOICEVOX:九州そら, VOICEVOX:ちび式じい, VOICEVOX:ずんだもん, VOICEVOX:中部つるぎ
 

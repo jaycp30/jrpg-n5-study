@@ -2,6 +2,12 @@
 
 Work by other people that this project uses. Each item keeps its own licence, separate from this repository's code.
 
+## The novel
+
+[『知らないのは店主だけ。』](https://kakuyomu.jp/works/2912051607518689276) by **天宮涙花**, on Kakuyomu. `content/novel-words.csv` and `content/novel-kanji.json` count the words and kanji in it. No text from the novel is in this repository.
+
+A separate café story, based on the first episode, is not in this repository either. The author kindly gave permission on 2026-12-29 to publish that free game.
+
 ## In the game
 
 ### Music
