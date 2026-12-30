@@ -75,6 +75,8 @@ interface Paint {
   drawing?: THREE.Texture
   /** Fill the whole part with ink. */
   solidInk?: boolean
+  /** How brightly it shines when the lamps are lit, from 0 to 1. */
+  glow?: number
   /** Parts with the same id have no ink line between them. */
   id?: number
 }
@@ -86,7 +88,7 @@ export const nextId = () => (lastId = (lastId % 2000) + 1)
 export const MIST = 2040
 
 /** Writes shape (normal, id, depth) and flat colour. The light comes from a separate render. */
-export function paint({ color, pattern = 'none', scale = 0.3, along = 0, drawing, solidInk = false, id = nextId() }: Paint): THREE.ShaderMaterial {
+export function paint({ color, pattern = 'none', scale = 0.3, along = 0, drawing, solidInk = false, glow = 0, id = nextId() }: Paint): THREE.ShaderMaterial {
   const { r, g, b } = new THREE.Color(color).getRGB({ r: 0, g: 0, b: 0 }, THREE.SRGBColorSpace)
   return new THREE.ShaderMaterial({
     glslVersion: THREE.GLSL3,
@@ -100,6 +102,7 @@ export function paint({ color, pattern = 'none', scale = 0.3, along = 0, drawing
       uDrawing: { value: drawing ?? null },
       uHasDrawing: { value: drawing !== undefined },
       uSolidInk: { value: solidInk },
+      uGlow: { value: glow },
     },
     vertexShader: /* glsl */ `
       out vec3 vPosition;
@@ -127,6 +130,7 @@ export function paint({ color, pattern = 'none', scale = 0.3, along = 0, drawing
       uniform sampler2D uDrawing;
       uniform bool uHasDrawing;
       uniform bool uSolidInk;
+      uniform float uGlow;
       in vec3 vPosition;
       in vec3 vObjectNormal;
       in vec3 vViewNormal;
@@ -197,7 +201,8 @@ export function paint({ color, pattern = 'none', scale = 0.3, along = 0, drawing
           vec2 cell = floor(q);
           vec2 leaf = fract(q) - 0.5 - 0.3 * (vec2(hash(cell), hash(cell + 31.7)) - 0.5);
           ink = leaf.y < 0.0 ? line(abs(length(leaf) - 0.27) * uScale) * step(0.5, hash(cell + 7.1)) : 0.0;
-          shade = 0.8 + 0.4 * noise(p * 4.0 + 9.0);
+          // Single leaves are lighter or darker than the ones around them.
+          shade = 0.8 + 0.4 * noise(p * 4.0 + 9.0) + 0.34 * (vUv.x - 0.5);
         } else if (uPattern == 6) {
           float row = floor(bent.y / uScale);
           vec2 q = vec2(bent.x / (uScale * 2.1) + 0.5 * mod(row, 2.0), bent.y / uScale);
@@ -213,7 +218,8 @@ export function paint({ color, pattern = 'none', scale = 0.3, along = 0, drawing
 
         vec3 normal = normalize(gl_FrontFacing ? vViewNormal : -vViewNormal);
         outShape = vec4(normal.xy, uId, vDepth);
-        outColor = vec4(uColor * shade, ink);
+        // Above 0 is ink and below 0 is glow. Nothing needs both.
+        outColor = vec4(uColor * shade, uGlow > 0.0 ? -uGlow : ink);
       }
     `,
   })
@@ -223,6 +229,7 @@ export function paint({ color, pattern = 'none', scale = 0.3, along = 0, drawing
 const ON_PAPER = /* glsl */ `
   uniform vec2 uSize;
   uniform float uEvening;
+  uniform float uNight;
   uniform sampler2D tNoise;
   varying vec2 vUv;
 
@@ -235,6 +242,8 @@ const ON_PAPER = /* glsl */ `
   }
 
   const vec3 PAPER = vec3(0.972, 0.945, 0.882);
+  /** Paint under the moon is darker and bluer. */
+  const vec3 MOONLIGHT = vec3(0.47, 0.52, 0.74);
 
   /** More pigment makes a watercolour deeper, not just darker. */
   vec3 pigment(vec3 color, float density) {
@@ -277,6 +286,8 @@ export class InkWash {
       uSize: { value: new THREE.Vector2() },
       uPen: { value: 1 },
       uEvening: { value: 0 },
+      uNight: { value: 0 },
+      uLamps: { value: 0 },
     },
     depthTest: false,
     depthWrite: false,
@@ -286,6 +297,7 @@ export class InkWash {
       uniform sampler2D tColor;
       uniform sampler2D tLight;
       uniform float uPen;
+      uniform float uLamps;
       ${ON_PAPER}
 
       const vec3 INK = vec3(0.2, 0.15, 0.14);
@@ -322,12 +334,13 @@ export class InkWash {
         }
         float ink = smoothstep(0.1, 0.42, outline / 12.0) * mix(0.62, 1.0, pressure);
         ink = max(ink, smoothstep(0.12, 0.45, fold / 12.0) * mix(0.3, 0.75, pressure));
-        ink = max(ink, min(texture2D(tColor, lineUv).a * mix(0.32, 0.66, noise(p * 0.04 + 70.0)), 0.92) * step(0.5, here.z));
+        ink = max(ink, min(max(texture2D(tColor, lineUv).a, 0.0) * mix(0.32, 0.66, noise(p * 0.04 + 70.0)), 0.92) * step(0.5, here.z));
         ink *= 0.86 + 0.14 * tooth;
 
         // Wash: colour that does not quite meet the ink.
         vec3 color = vec3(0.0);
         float covered = 0.0;
+        float glow = 0.0;
         float id = texture2D(tShape, washUv).z;
         float edge = 0.0;
         for (int i = 0; i < 10; i++) {
@@ -335,25 +348,36 @@ export class InkWash {
           vec2 direction = vec2(cos(angle), sin(angle));
           vec2 near = washUv + direction * 1.1 / uSize;
           float isPainted = step(0.5, texture2D(tShape, near).z);
-          color += texture2D(tColor, near).rgb * isPainted;
+          vec4 paint = texture2D(tColor, near);
+          color += paint.rgb * isPainted;
+          glow += max(-paint.a, 0.0) * isPainted;
           covered += isPainted;
           edge += step(0.5, abs(texture2D(tShape, washUv + direction * 5.0 * uPen / uSize).z - id));
         }
         color /= max(covered, 1.0);
+        glow /= max(covered, 1.0);
         covered /= 10.0;
         edge /= 10.0;
 
-        float light = texture2D(tLight, washUv).r + (fbm(p * 0.018 + 33.0) - 0.5) * 0.3;
+        // The sun is white and the lamps are red, so blue is the sun alone and the rest of the red is lamplight.
+        vec3 lights = texture2D(tLight, washUv).rgb;
+        float cloudy = (fbm(p * 0.018 + 33.0) - 0.5) * 0.3;
+        float light = lights.b + cloudy;
+        float lamp = uLamps * smoothstep(0.02, 0.75, lights.r - lights.b + cloudy * 0.6);
         vec3 tone = mix(vec3(0.56, 0.55, 0.72), vec3(0.85, 0.82, 0.87), smoothstep(0.34, 0.5, light));
         tone = mix(tone, vec3(1.05, 1.04, 1.0), smoothstep(0.66, 0.86, light));
-        color = min(color * tone * mix(vec3(1.0), vec3(1.07, 0.85, 0.68), uEvening), 1.0);
+        vec3 hour = mix(mix(vec3(1.0), vec3(1.07, 0.85, 0.68), uEvening), MOONLIGHT, uNight);
+        // Around a lamp the colours come back, but warmer.
+        color = min(color * mix(tone * hour, vec3(1.1, 0.88, 0.62), lamp), 1.0);
 
         float pool = fbm(p * 0.011 + 7.0);
         float density = 1.0 + (pool - 0.5) * 2.0 + (tooth - 0.5) * 0.55 + smoothstep(0.02, 0.4, edge) * 0.6;
         color = pigment(color, density);
         // Thin places where the paper shows through.
         float thin = smoothstep(0.56, 0.8, fbm(p * 0.016 + 120.0)) * smoothstep(0.6, 0.9, light);
-        color = mix(color, paper, 0.08 + 0.5 * thin);
+        color = mix(color, paper * mix(vec3(1.0), MOONLIGHT, uNight * (1.0 - lamp)), (0.08 + 0.5 * thin) * (1.0 - 0.6 * uNight));
+        // A lit window is brightest in the middle of a wash and uneven like the rest.
+        color = mix(color, vec3(1.0, 0.84, 0.5) * (0.94 + 0.12 * pool), uLamps * glow);
 
         // Only the room. The alpha says how much of the sky it hides.
         ink = clamp(ink, 0.0, 1.0);
@@ -377,6 +401,7 @@ export class InkWash {
       // The same objects as in the room, so they always have the same values.
       uSize: this.#picture.uniforms.uSize!,
       uEvening: this.#picture.uniforms.uEvening!,
+      uNight: this.#picture.uniforms.uNight!,
       uDrift: { value: 0 },
     },
     depthTest: false,
@@ -403,16 +428,26 @@ export class InkWash {
         float gold = smoothstep(0.0, 0.5, uEvening);
         vec3 high = mix(vec3(0.6, 0.76, 0.85), vec3(0.72, 0.62, 0.7), uEvening);
         vec3 low = mix(vec3(0.84, 0.88, 0.85), vec3(0.97, 0.76, 0.58), gold);
+        high = mix(high, vec3(0.25, 0.31, 0.5), uNight);
+        low = mix(low, vec3(0.5, 0.48, 0.64), uNight);
         vec3 blue = mix(low, high, smoothstep(0.35 + 0.2 * gold, 1.0 + 0.1 * gold, height));
         blue = pigment(blue, 0.7 + 0.8 * pool + 0.2 * cloudEdge + 0.3 * tooth) * (paper / PAPER);
         // A cloud keeps a little colour in its shaded parts, and is peach in the evening.
-        vec3 cloudColor = paper * mix(vec3(1.0), vec3(1.0, 0.93, 0.85), gold);
+        vec3 cloudColor = paper * mix(mix(vec3(1.0), vec3(1.0, 0.93, 0.85), gold), vec3(0.48, 0.5, 0.68), uNight);
         cloudColor = mix(cloudColor, blue, 0.3 * smoothstep(0.45, 0.7, fbm(near * 1.3 + 70.0)));
         // The paint runs out beside the room. With sky under the floor, the room would seem to fly.
         // This edge only creeps, like water in paper.
         float creep = 0.06 * (fbm(vec2(uDrift * 0.004, 40.0) + p * 0.003) - 0.5);
         float painted = smoothstep(0.2, 0.62, height + (fbm(p * 0.006 + 240.0) - 0.5) * 0.35 + creep);
-        return mix(paper, mix(blue, cloudColor, bare * 0.9), painted * 0.62);
+        vec3 sky = mix(blue, cloudColor, bare * 0.9);
+        // Stars are drops of white paint, and only where there is no cloud.
+        vec2 cell = floor(p / 46.0);
+        vec2 star = (cell + 0.2 + 0.6 * vec2(noise(cell + 3.0), noise(cell + 77.0))) * 46.0;
+        float drop = 1.0 - smoothstep(0.5, 1.5, length(p - star) / (0.5 + 0.9 * noise(cell + 31.0)));
+        sky = mix(sky, PAPER, uNight * drop * step(0.45, noise(cell + 140.0)) * (1.0 - bare) * smoothstep(0.4, 0.75, height));
+        // At night the whole sheet gets a dark wash first, because bare paper would be brighter than the lamps.
+        vec3 sheet = paper * mix(vec3(1.0), vec3(0.4, 0.42, 0.6), uNight);
+        return mix(sheet, sky, painted * mix(0.62, 0.9, uNight));
       }
 
       void main() {
@@ -475,9 +510,12 @@ export class InkWash {
     this.#picture.uniforms.uPen!.value = THREE.MathUtils.clamp(pixelsPerUnit / 64, 0.55, 1.4)
   }
 
-  /** 0 is day and 1 is late evening. */
+  /** 0 is day, 1 is late evening and 2 is night. */
   setEvening(amount: number): void {
-    this.#picture.uniforms.uEvening!.value = amount
+    this.#picture.uniforms.uEvening!.value = Math.min(1, amount)
+    this.#picture.uniforms.uNight!.value = Math.max(0, amount - 1)
+    // People switch the lamps on before it is quite dark.
+    this.#picture.uniforms.uLamps!.value = THREE.MathUtils.smoothstep(amount, 0.5, 0.95)
   }
 
   render(scene: THREE.Scene, camera: THREE.Camera): void {

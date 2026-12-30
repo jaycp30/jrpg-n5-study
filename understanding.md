@@ -102,3 +102,10 @@ Ticked when I can explain the item myself, not when it is built.
 - [ ] Why a switch counted as typing, and what tells a text box and a checkbox apart
 - [ ] Why writing to a temporary name and then renaming is safer than writing to the final name
 - [ ] Why replacing every 日 with one reading rejects a correct answer, and what comparing it in place changes
+
+## The café garden and evening light
+
+- [ ] Why each leaf uses the direction of the ball under it, and what the ink would draw otherwise
+- [ ] Why the wind comes in gusts and does not blow all the time
+- [ ] Why the lamps shine in red, although they look yellow on screen
+- [ ] Why the trees outside are turned a certain way next to a wall

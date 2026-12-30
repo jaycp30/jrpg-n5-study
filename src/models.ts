@@ -1,6 +1,6 @@
 import * as THREE from 'three'
-import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
-import { FACES, type Face } from './acting.ts'
+import { FACES, Leaves, type Face } from './acting.ts'
+import { leafyGeometry } from './foliage.ts'
 import { hairGeometry, showsEars, SKULL, TAIL_KNOT, type HairStyle } from './hair.ts'
 import { nextId, paint, type Pattern } from './ink-wash.ts'
 
@@ -11,6 +11,7 @@ interface Look {
   drawing?: THREE.Texture
   solidInk?: boolean
   id?: number
+  glow?: number
 }
 
 export const SIGN = 0xf7ecd2
@@ -18,6 +19,7 @@ export const CREAM = 0xf6ecd4
 export const TIMBER = 0x8c6145
 export const DARK_WOOD = 0x6b4836
 const LEAF = 0x7f9f62
+const BARK = 0x7a5a45
 const GLASS = 0x9fc4c4
 
 export function part(geometry: THREE.BufferGeometry, color: number, position: Vector = [0, 0, 0], look: Look = {}): THREE.Mesh {
@@ -46,29 +48,30 @@ export const rod = (top: number, bottom: number, height: number, color: number, 
 export const ball = (radius: number, color: number, position: Vector, look?: Look) =>
   part(new THREE.SphereGeometry(radius, 32, 24), color, position, look)
 
+/** A flat piece of ground. The y of the shape becomes z. */
+export function ground(shape: THREE.Shape, top: number, thickness: number, color: number, look: Look = {}): THREE.Mesh {
+  const geometry = new THREE.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: false, curveSegments: 32 }).rotateX(Math.PI / 2)
+  // Grass uses the pattern of leaves, which reads the lightness of each leaf from here.
+  const uv = geometry.getAttribute('uv')
+  for (let i = 0; i < uv.count; i += 1) uv.setXY(i, 0.5, 0)
+  return part(geometry, color, [0, top, 0], look)
+}
+
+/** Shines on the things around it at night. Red, because the ink wash tells lamps from the sun by their colour. */
+export function lamplight(position: Vector, strength: number, reach: number): THREE.PointLight {
+  const light = new THREE.PointLight(0xff0000, strength, reach, 1.6)
+  light.position.set(...position)
+  return light
+}
+
 export function group(...children: THREE.Object3D[]): THREE.Group {
   const result = new THREE.Group()
   result.add(...children)
   return result
 }
 
-/** A bumpy clump of leaves. */
-function bush(radius: number, position: Vector, color = LEAF, id = nextId()): THREE.Mesh {
-  const sphere = new THREE.IcosahedronGeometry(radius, 8)
-  // Without these, corners in the same place can join, which makes the surface smooth.
-  sphere.deleteAttribute('normal')
-  sphere.deleteAttribute('uv')
-  const geometry = mergeVertices(sphere)
-  const points = geometry.getAttribute('position')
-  const point = new THREE.Vector3()
-  for (let i = 0; i < points.count; i += 1) {
-    point.fromBufferAttribute(points, i)
-    const [x, y, z] = point.toArray().map((value, axis) => (value / radius) * 4 + position[axis]! * 3) as Vector
-    point.multiplyScalar(1 + 0.09 * (Math.sin(x * 1.7 + y) + Math.sin(y * 2.1 + z) + Math.sin(z * 1.9 + x)))
-    points.setXYZ(i, ...point.toArray())
-  }
-  geometry.computeVertexNormals()
-  return part(geometry, color, position, { pattern: 'leaves', scale: 0.17, id })
+export function bush(radius: number, position: Vector, color = LEAF, id = nextId(), flatness = 1): THREE.Mesh {
+  return part(leafyGeometry(radius, position, flatness), color, position, { pattern: 'leaves', scale: 0.17, id })
 }
 
 /** Text drawn on a sign or a menu board. */
@@ -89,9 +92,10 @@ export function lettering(lines: string[], width: number, height: number, size: 
   return texture
 }
 
-export function windowFrame(width: number, height: number, panes: number): THREE.Group {
+/** With glow, someone switches on the light behind the window at night. */
+export function windowFrame(width: number, height: number, panes: number, glow = 0): THREE.Group {
   const frame = group(
-    box([width, height, 0.06], GLASS),
+    box([width, height, 0.06], GLASS, [0, 0, 0], { glow }),
     box([width + 0.2, 0.1, 0.16], TIMBER, [0, -0.1, 0.02]),
     box([width + 0.2, 0.1, 0.16], TIMBER, [0, height, 0.02]),
     box([width, 0.05, 0.1], TIMBER, [0, height * 0.55, 0.02]),
@@ -154,18 +158,18 @@ function makeBuilding({ wall, wallPattern, timber, roof, roofPattern, door, gabl
   building.add(
     box([1.16, 2.02, 0.1], DARK_WOOD, [1.08, 0.32, 1.72]),
     box([0.96, 1.9, 0.1], door, [1.08, 0.32, 1.76], { pattern: 'planks', scale: 0.24 }),
-    box([0.6, 0.72, 0.1], 0xf3d38b, [1.08, 1.3, 1.79]),
+    box([0.6, 0.72, 0.1], 0xf3d38b, [1.08, 1.3, 1.79], { glow: 1 }),
     box([0.04, 0.72, 0.1], DARK_WOOD, [1.08, 1.3, 1.82]),
     box([0.6, 0.04, 0.1], DARK_WOOD, [1.08, 1.64, 1.82]),
     ball(0.05, 0xd8a24a, [0.72, 1.12, 1.86]),
     box([1.4, 0.16, 0.6], 0xbab09d, [1.08, 0, 2.05]),
   )
-  const front = windowFrame(1.6, 1.15, 3)
+  const front = windowFrame(1.6, 1.15, 3, 1)
   front.position.set(-1.05, 1.02, 1.72)
-  const end = windowFrame(0.9, 1, 2)
+  const end = windowFrame(0.9, 1, 2, 0.8)
   end.position.set(side * 2.13, 1.12, 0.78)
   end.rotation.y = (side * Math.PI) / 2
-  building.add(front, end)
+  building.add(front, end, lamplight([0.3, 2.3, 4.3], 9, 6))
   for (const z of [0.12, 1.44]) building.add(box([0.08, 1.1, 0.34], door, [side * 2.16, 1.08, z], { pattern: 'planks', scale: 0.11 }))
   return building
 }
@@ -318,8 +322,9 @@ export function makeLampPost(): THREE.Group {
     rod(0.16, 0.2, 0.3, iron),
     rod(0.05, 0.07, 2.9, iron, [0, 0.3, 0]),
     box([0.34, 0.06, 0.34], iron, [0, 3.2, 0]),
-    box([0.28, 0.42, 0.28], 0xf8cf72, [0, 3.26, 0]),
+    box([0.28, 0.42, 0.28], 0xf8cf72, [0, 3.26, 0], { glow: 1 }),
     part(new THREE.ConeGeometry(0.32, 0.26, 4).rotateY(Math.PI / 4), iron, [0, 3.81, 0]),
+    lamplight([0, 3.1, 0.1], 14, 8),
   )
 }
 
@@ -356,22 +361,62 @@ export function makeTable(): THREE.Group {
   )
 }
 
+/** A piece of a trunk or branch between two points. */
+function branch(from: Vector, to: Vector, thick: number, thin: number, id: number): THREE.Mesh {
+  const start = new THREE.Vector3(...from)
+  const way = new THREE.Vector3(...to).sub(start)
+  const piece = part(new THREE.CylinderGeometry(thin, thick, way.length(), 14), BARK, start.clone().addScaledVector(way, 0.5).toArray(), { pattern: 'grain', id })
+  piece.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), way.normalize())
+  return piece
+}
+
+/** Each clump of leaves sits on its own branch, with gaps to see the branches through. */
+const CLUMPS: { at: Vector; radius: number; color: number }[] = [
+  { at: [-0.1, 2.45, -0.62], radius: 0.56, color: 0x6f9058 },
+  { at: [-0.86, 2.2, 0.12], radius: 0.52, color: 0x7c9c5d },
+  { at: [0.84, 2.42, -0.08], radius: 0.55, color: 0x7c9c5d },
+  { at: [0.3, 1.98, 0.66], radius: 0.42, color: 0x88a765 },
+  { at: [0, 3.02, 0.02], radius: 0.62, color: 0x97b56f },
+]
+
 export function makeTree(): THREE.Group {
-  const leaves = nextId()
-  const trunk = rod(0.1, 0.17, 1.7, 0x7a5a45, [0, 0, 0], { pattern: 'grain' })
+  const bark = nextId()
+  const fork: Vector = [0.04, 1.2, 0.02]
   return group(
-    trunk,
-    bush(0.78, [0, 2.3, 0], 0x88a765, leaves),
-    bush(0.6, [-0.55, 1.95, 0.25], 0x7c9c5d, leaves),
-    bush(0.58, [0.55, 2.0, 0.2], 0x7c9c5d, leaves),
-    bush(0.5, [0.1, 2.9, 0], 0x97b56f, leaves),
+    branch([-0.04, 0, 0], [0.07, 0.62, 0], 0.2, 0.13, bark),
+    branch([0.07, 0.6, 0], fork, 0.13, 0.11, bark),
+    ...CLUMPS.map(({ at }) => branch(fork, at, 0.085, 0.035, bark)),
+    new Leaves(CLUMPS.map(({ at, radius, color }) => bush(radius, at, color, nextId(), 0.8))),
   )
 }
 
-export function makePot(size: number, color: number, plant: number, [x, y, z]: Vector): THREE.Group {
-  const pot = group(rod(0.2 * size, 0.14 * size, 0.3 * size, color), bush(0.27 * size, [0, 0.46 * size, 0], plant))
+/** Plants outside move in the wind. */
+export function makePot(size: number, color: number, plant: number, [x, y, z]: Vector, isOutside = false): THREE.Group {
+  const leaves = bush(0.27 * size, [0, 0.46 * size, 0], plant)
+  const pot = group(rod(0.2 * size, 0.14 * size, 0.3 * size, color), isOutside ? new Leaves([leaves]) : leaves)
   pot.position.set(x, y, z)
   return pot
+}
+
+/** Has a little roof and a bucket. The base is round, with one step. */
+export function makeWell(): THREE.Group {
+  const stone = 0xb9b0a0
+  const well = group(
+    rod(1.5, 1.5, 0.14, 0xd3c4a4, [0, 0, 0], { pattern: 'stones', scale: 0.42 }),
+    part(lathe([[0.52, 0.5], [0.52, 0.86], [0.74, 0.86], [0.74, 0.74], [0.66, 0.74], [0.68, 0.14]]), stone, [0, 0, 0], { pattern: 'bricks', scale: 0.15 }),
+    rod(0.52, 0.52, 0.02, 0x7fa9b8, [0, 0.66, 0]),
+  )
+  for (const x of [-0.63, 0.63]) well.add(box([0.12, 1.5, 0.12], TIMBER, [x, 0.8, 0], { pattern: 'grain' }))
+  const axle = rod(0.05, 0.05, 1.5, DARK_WOOD)
+  axle.rotation.z = Math.PI / 2
+  axle.position.set(0, 1.85, 0)
+  well.add(axle, rod(0.012, 0.012, 0.5, DARK_WOOD, [0, 1.35, 0]), rod(0.15, 0.12, 0.24, 0xb98457, [0, 1.12, 0], { pattern: 'planks', scale: 0.09 }))
+  for (const side of [-1, 1]) {
+    const slope = part(new THREE.BoxGeometry(1.7, 0.72, 0.07), 0xa8694f, [0, 2.4, side * 0.27], { pattern: 'tiles', scale: 0.2 })
+    slope.rotation.x = side * (0.65 - Math.PI / 2)
+    well.add(slope)
+  }
+  return well
 }
 
 export function makeMenuBoard(): THREE.Group {

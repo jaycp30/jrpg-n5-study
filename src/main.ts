@@ -48,6 +48,7 @@ document.addEventListener('click', () => music.start(), { once: true })
 const voicePlayer = new VoicePlayer((isSpeaking) => (music.speaking = isSpeaking))
 let afterTalking = () => {}
 let actOut = (_line: Line) => {}
+let showNight = (_on: boolean) => {}
 const dialogue = new DialogueBox(find(document, '#dialogue'), voicePlayer, story?.glossary ?? townGlossary.words, {
   onRead: (text) => progress.add(text),
   onLine: (line) => actOut(line),
@@ -78,6 +79,7 @@ function playTown(): void {
     dialogue.open(conversations[person]!, voicesFor(person))
   })
   buildTown(stage)
+  showNight = (on) => stage.fadeToEvening(on ? 2 : 0)
   stage.offer(...Object.keys(conversations))
   for (const button of buttons) button.addEventListener('click', () => stage.goTo(button.dataset.person!))
 }
@@ -97,6 +99,9 @@ function playStory({ episode, title, titleEnglish, player, scenes, conversations
   goButton.addEventListener('click', () => stage.goTo(scene.steps[step]!.at!))
   places.replaceChildren(goButton)
   places.hidden = true
+
+  // Each scene of a story has its own time of day.
+  find(document, '#night').parentElement!.hidden = true
 
   const turnButtons = find(document, '#turn')
   turnButtons.hidden = false
@@ -283,6 +288,7 @@ setUpSwitch('romaji', false)
 setUpSwitch('english', false)
 setUpSwitch('listen-first', false, (on) => (dialogue.listenFirst = on))
 setUpSwitch('dictation', false, (on) => (dialogue.dictation = on))
+setUpSwitch('night', false, (on) => showNight(on))
 const musicSwitch = find<HTMLInputElement>(document, '#music')
 setUpSwitch('music', true, (on) => (music.on = on))
 setUpSwitch('sound', true, (on) => {

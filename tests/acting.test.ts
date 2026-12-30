@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { Actor, FACES, Prop, Puffs } from '../src/acting.ts'
+import { Actor, FACES, Leaves, Prop, Puffs, windAt } from '../src/acting.ts'
 import { allLines } from '../src/conversation.ts'
 import { HAIR_STYLES, hairGeometry } from '../src/hair.ts'
 import { makePerson } from '../src/models.ts'
@@ -113,5 +113,30 @@ describe.each(contentFolders.filter((folder) => folder !== 'content'))('moves in
         }
       }
     }
+  })
+})
+
+describe('the wind', () => {
+  it('is calm most of the time and reaches things on the left first', () => {
+    const moments = Array.from({ length: 900 }, (_, i) => windAt(i / 100, 0))
+    expect(moments.filter((wind) => wind === 0).length).toBeGreaterThan(550)
+    expect(Math.max(...moments)).toBeCloseTo(1)
+    expect(windAt(2, -5)).toBeGreaterThan(windAt(2, 5))
+  })
+
+  it('moves leaves in a gust and puts them back after it', () => {
+    const clump = new THREE.Object3D()
+    clump.position.set(0.5, 2, 0)
+    const leaves = new Leaves([clump])
+    run(leaves, 3)
+    expect(clump.position.x).toBeGreaterThan(0.5)
+    run(leaves, 3)
+    expect(clump.position.toArray()).toEqual([0.5, 2, 0])
+    expect(clump.rotation.z).toBeCloseTo(0)
+    expect(run(leaves, 2)).toBe(0)
+  })
+
+  it('leaves everything still when the player asked for less movement', () => {
+    expect(run(new Leaves([new THREE.Object3D()]), 9, true)).toBe(0)
   })
 })

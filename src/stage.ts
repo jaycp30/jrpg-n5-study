@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { Actor, ease, Prop, Puffs, type Face, type Move, type Mover } from './acting.ts'
+import { Actor, approach, ease, Leaves, Prop, Puffs, type Face, type Move, type Mover } from './acting.ts'
 import { InkWash } from './ink-wash.ts'
 import { makeMarker, type Vector } from './models.ts'
 import { distance, findPath, step, type Point, type Room } from './walking.ts'
@@ -17,6 +17,8 @@ const TURN_TIME = 0.6
 const PERSON_TURN_SPEED = 5
 /** How far people turn to the player: 1 is all the way, which hides their face from the camera. */
 const TURN_SHARE = 0.5
+/** Milliseconds for the evening to move on by 1. From day to night takes twice as long. */
+const NIGHTFALL = 1200
 /** One hop, which stands in for a step, takes this many milliseconds. */
 const STEP_TIME = 90 * Math.PI
 /** Walking this close with the arrow keys counts as reaching someone. */
@@ -94,13 +96,15 @@ export class Stage {
   #spots: Record<string, Spot> = {}
   /** People and things that can act, by name. */
   #movers = new Map<string, { object: THREE.Object3D; mover: Mover }>()
-  #puffs: Puffs[] = []
+  /** Smoke, steam and leaves, which move by themselves. */
+  #loops: (Puffs | Leaves)[] = []
   #visitors: Visitor[] = []
   #walls: Wall[] = []
   /** How many quarters the camera has gone around the room. */
   #quarters = 0
   /** Where the camera is now, in radians. It is on its way while #turning is set. */
   #angle = 0
+  #evening = { now: 0, goal: 0 }
   #turning: { from: number; time: number } | undefined
   readonly #wholePlace: View
   readonly #onReach: (spot: string) => void
@@ -159,7 +163,7 @@ export class Stage {
     thing.position.set(...position)
     thing.rotation.y = turn
     this.#things.add(thing)
-    thing.traverse((part) => part instanceof Puffs && this.#puffs.push(part))
+    thing.traverse((part) => (part instanceof Puffs || part instanceof Leaves) && this.#loops.push(part))
     return thing
   }
 
@@ -194,7 +198,7 @@ export class Stage {
     this.#things.clear()
     this.#spots = {}
     this.#movers.clear()
-    this.#puffs = []
+    this.#loops = []
     this.#visitors = []
     this.#walls = []
     this.#player = undefined
@@ -265,10 +269,23 @@ export class Stage {
     this.#visitors.push({ object, to: { x, z }, walked: 0, onArrive })
   }
 
-  /** 0 is day and 1 is late evening, when the sun is low. */
+  /** 0 is day, 1 is late evening, when the sun is low, and 2 is night, when the lamps are lit. */
   setEvening(amount: number): void {
-    this.#inkWash.setEvening(amount)
-    this.#sun.position.set(7 + 3 * amount, 12 - 6 * amount, 6 - 2 * amount)
+    this.#evening = { now: amount, goal: amount }
+    this.#light()
+  }
+
+  /** The same, but it gets dark or light slowly. */
+  fadeToEvening(amount: number): void {
+    this.#evening.goal = amount
+  }
+
+  #light(): void {
+    const evening = this.#evening.now
+    this.#inkWash.setEvening(evening)
+    // At night the moon shines from where the sun was last.
+    const low = Math.min(1, evening)
+    this.#sun.position.set(7 + 3 * low, 12 - 6 * low, 6 - 2 * low)
   }
 
   /** Only these can be chosen, and only these have a marker. */
@@ -370,7 +387,11 @@ export class Stage {
     if (wasMoving) this.#walk(passed)
     let changed = wasMoving
     for (const { object, mover } of this.#movers.values()) if (object.visible && mover.update(passed / 1000, reducedMotion.matches)) changed = true
-    for (const puffs of this.#puffs) if (isShown(puffs) && puffs.update(passed / 1000, reducedMotion.matches)) changed = true
+    for (const loop of this.#loops) if (isShown(loop) && loop.update(passed / 1000, reducedMotion.matches)) changed = true
+    if (approach(this.#evening, reducedMotion.matches ? 2 : passed / NIGHTFALL)) {
+      this.#light()
+      changed = true
+    }
     if (this.#bringIn(passed)) changed = true
     if (this.#turnPeople(passed / 1000)) changed = true
     if (this.#turnCamera(passed / 1000)) changed = true

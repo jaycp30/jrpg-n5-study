@@ -176,11 +176,58 @@ export class Prop implements Mover {
 
 export const ease = (share: number) => share * share * (3 - 2 * share)
 
-function approach(value: { now: number; goal: number }, step: number): boolean {
+export function approach(value: { now: number; goal: number }, step: number): boolean {
   if (value.now === value.goal) return false
   const left = value.goal - value.now
   value.now = Math.abs(left) <= step ? value.goal : value.now + Math.sign(left) * step
   return true
+}
+
+/** One gust passes through the place in this many seconds, and then it is calm again. */
+const GUST_EVERY = 9
+const GUST_LENGTH = 3
+const SWAYS_PER_SECOND = 8
+
+/** How strong the wind is, from 0 to 1. Things further along the way feel the same gust later. */
+export function windAt(time: number, along: number): number {
+  const sinceGust = (((time - 1.5 - along * 0.12) % GUST_EVERY) + GUST_EVERY) % GUST_EVERY
+  return sinceGust < GUST_LENGTH ? Math.sin((Math.PI * sinceGust) / GUST_LENGTH) ** 2 : 0
+}
+
+/** Clumps of leaves that move in the wind. In between gusts nothing has to be drawn. */
+export class Leaves extends THREE.Group {
+  readonly #places: THREE.Vector3[]
+  #time = 0
+  #sinceStep = 0
+  #wasMoving = false
+
+  constructor(clumps: THREE.Object3D[]) {
+    super()
+    this.add(...clumps)
+    this.#places = clumps.map(({ position }) => position.clone())
+  }
+
+  update(seconds: number, still: boolean): boolean {
+    if (still) return false
+    this.#time += seconds
+    this.#sinceStep += seconds
+    if (this.#sinceStep < 1 / SWAYS_PER_SECOND) return false
+    this.#sinceStep = 0
+    const along = this.getWorldPosition(new THREE.Vector3()).x
+    let isMoving = false
+    this.children.forEach((clump, index) => {
+      const place = this.#places[index]!
+      const wind = windAt(this.#time, along + place.x)
+      const sway = wind * (0.6 + 0.4 * Math.sin(this.#time * 5 + index * 1.7))
+      clump.position.set(place.x + 0.07 * sway, place.y - 0.025 * sway, place.z)
+      clump.rotation.z = -0.07 * sway
+      if (wind > 0) isMoving = true
+    })
+    // One more drawing after the gust puts every leaf back in its place.
+    const changed = isMoving || this.#wasMoving
+    this.#wasMoving = isMoving
+    return changed
+  }
 }
 
 /** Smoke or steam. Each puff grows, rises and shrinks away. */

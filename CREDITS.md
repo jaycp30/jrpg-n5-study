@@ -35,7 +35,7 @@ The terms are linked in [content/voice/README.md](content/voice/README.md).
 **Klee One**, © 2020 [The Klee Project Authors](https://github.com/fontworks-fonts/Klee), [SIL Open Font License 1.1](https://openfontlicense.org/), packaged by [Fontsource](https://fontsource.org/fonts/klee-one).
 
 ### Icons
-The speaker, ear and pencil on the switches, and the two turning arrows, are from [Lucide](https://lucide.dev/), © 2026 Lucide Icons and Contributors, [ISC License](https://github.com/lucide-icons/lucide/blob/main/LICENSE).
+The speaker, ear, pencil and moon on the switches, and the two turning arrows, are from [Lucide](https://lucide.dev/), © 2026 Lucide Icons and Contributors, [ISC License](https://github.com/lucide-icons/lucide/blob/main/LICENSE).
 
 ### Code libraries
 - [three.js](https://threejs.org/), © three.js authors, MIT
