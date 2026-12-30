@@ -10,3 +10,4 @@ dist/
 !.env.example
 handoff_*.md
 PLAN.md
+*.pdf
