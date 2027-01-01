@@ -94,8 +94,12 @@ export function lettering(lines: string[], width: number, height: number, size: 
 
 /** With glow, someone switches on the light behind the window at night. */
 export function windowFrame(width: number, height: number, panes: number, glow = 0): THREE.Group {
+  return group(box([width, height, 0.06], GLASS, [0, 0, 0], { glow }), windowBars(width, height, panes))
+}
+
+/** A window without glass, to look through. */
+export function windowBars(width: number, height: number, panes: number): THREE.Group {
   const frame = group(
-    box([width, height, 0.06], GLASS, [0, 0, 0], { glow }),
     box([width + 0.2, 0.1, 0.16], TIMBER, [0, -0.1, 0.02]),
     box([width + 0.2, 0.1, 0.16], TIMBER, [0, height, 0.02]),
     box([width, 0.05, 0.1], TIMBER, [0, height * 0.55, 0.02]),

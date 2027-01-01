@@ -20,7 +20,7 @@ import {
   SIGN,
   stool,
   TIMBER,
-  windowFrame,
+  windowBars,
 } from './models.ts'
 import { Leaves, Puffs, type Showing } from './acting.ts'
 import { MIST, nextId } from './ink-wash.ts'
@@ -51,26 +51,26 @@ export const CAFE_ROOM: Room = {
 
 /** The café from inside. The stage hides the walls that are near the camera. */
 export function buildCafeRoom(stage: Stage, { board, cups, filled = 0, cooking = false }: { board: string[]; cups: number; filled?: number; cooking?: boolean }): void {
-  const grain = { pattern: 'grain' } as const
   makeGarden(stage)
   stage.place(box([10.4, 0.5, 9.9], 0x9a7452, [0, 0, 0], { pattern: 'planks', scale: 0.55 }), [0, -0.25, -0.25])
   stage.addWall(
     { x: 0, z: -1 },
-    stage.place(box([10.4, WALL_HEIGHT, 0.2], 0xf1e1c0), [0, WALL_HEIGHT / 2, -5.1]),
-    stage.place(box([10.4, 0.16, 0.3], TIMBER, [0, 0, 0], grain), [0, WALL_HEIGHT, -5.1]),
-    stage.place(box([10, 0.18, 0.06], DARK_WOOD), [0, 0.09, -4.97]),
+    stage.place(makeWall(10.4, 0xf1e1c0, [{ at: 0.2, bottom: 1.5, width: 1.9, height: 1.1, panes: 3 }]), [0, 0, -5.1]),
+    stage.place(makeHood(), [-1.5, 2.3, -5]),
     stage.place(makeShelf(), [3, 1.95, -4.85]),
-    stage.place(windowFrame(1.9, 1.1, 3), [0.2, 1.5, -4.97]),
     stage.place(makeGardenTree(), [2.5, GARDEN, -6.35]),
     stage.place(makeHedge(), [-0.75, GARDEN, -5.95]),
   )
   stage.addWall(
     { x: -1, z: 0 },
-    stage.place(box([0.2, WALL_HEIGHT, 9.9], 0xead3a4), [-5.1, WALL_HEIGHT / 2, -0.25]),
-    stage.place(box([0.3, 0.16, 9.9], TIMBER, [0, 0, 0], grain), [-5.1, WALL_HEIGHT, -0.25]),
-    stage.place(box([0.06, 0.18, 9.4], DARK_WOOD), [-4.97, 0.09, -0.25]),
-    stage.place(windowFrame(1.9, 1.3, 3), [-4.97, 1.2, -1.9], Math.PI / 2),
-    stage.place(windowFrame(1.5, 1.3, 2), [-4.97, 1.2, 3.7], Math.PI / 2),
+    stage.place(
+      makeWall(9.9, 0xead3a4, [
+        { at: 1.65, bottom: 1.2, width: 1.9, height: 1.3, panes: 3 },
+        { at: -3.95, bottom: 1.2, width: 1.5, height: 1.3, panes: 2 },
+      ]),
+      [-5.1, 0, -0.25],
+      Math.PI / 2,
+    ),
     stage.addProp('door', makeDoor(), [-4.96, 0, 1.9], Math.PI / 2),
     stage.addProp('board', makeBlackboard(board), [-4.94, 1.15, 0.25], Math.PI / 2),
     stage.place(makeGardenTree(), [-6.35, GARDEN, -0.2], Math.PI / 2),
@@ -80,10 +80,7 @@ export function buildCafeRoom(stage: Stage, { board, cups, filled = 0, cooking =
   stage.addWall(
     { x: 0, z: 1 },
     ...withoutShadow(
-      stage.place(box([10.4, WALL_HEIGHT, 0.2], 0xf1e1c0), [0, WALL_HEIGHT / 2, 4.6]),
-      stage.place(box([10.4, 0.16, 0.3], TIMBER, [0, 0, 0], grain), [0, WALL_HEIGHT, 4.6]),
-      stage.place(box([10, 0.18, 0.06], DARK_WOOD), [0, 0.09, 4.47]),
-      stage.place(windowFrame(5, 1.35, 6), [0.2, 1.2, 4.47], Math.PI),
+      stage.place(makeWall(10.4, 0xf1e1c0, [{ at: -0.2, bottom: 1.2, width: 5, height: 1.35, panes: 6 }]), [0, 0, 4.6], Math.PI),
       stage.place(makeBookshelf(), [0.2, 0, 4.35], Math.PI),
       stage.place(makeGardenTree(), [-3.4, GARDEN, 5.85], Math.PI),
       stage.place(makeHedge(), [1.3, GARDEN, 5.45]),
@@ -92,9 +89,7 @@ export function buildCafeRoom(stage: Stage, { board, cups, filled = 0, cooking =
   stage.addWall(
     { x: 1, z: 0 },
     ...withoutShadow(
-      stage.place(box([0.2, WALL_HEIGHT, 9.9], 0xead3a4), [5.1, WALL_HEIGHT / 2, -0.25]),
-      stage.place(box([0.3, 0.16, 9.9], TIMBER, [0, 0, 0], grain), [5.1, WALL_HEIGHT, -0.25]),
-      stage.place(box([0.06, 0.18, 9.4], DARK_WOOD), [4.97, 0.09, -0.25]),
+      stage.place(makeWall(9.9, 0xead3a4, []), [5.1, 0, -0.25], -Math.PI / 2),
       stage.place(makePans(), [4.94, 1.6, -2], -Math.PI / 2),
       stage.place(makePicture(0.8, 1, 0x9fc4c4, 0x7c9c5d), [4.97, 1.45, 1.1], -Math.PI / 2),
       stage.place(makePicture(0.95, 0.72, 0xf0d9a8, 0xc67f5d), [4.97, 1.6, 2.3], -Math.PI / 2),
@@ -119,10 +114,54 @@ export function buildCafeRoom(stage: Stage, { board, cups, filled = 0, cooking =
   stage.place(makePot(1.3, 0xc67f5d, 0x7c9c5d, [0, 0, 0]), [-4.6, 0, -0.3])
 }
 
+function rectangle(left: number, bottom: number, width: number, height: number): THREE.Shape {
+  const [right, top] = [left + width, bottom + height]
+  return new THREE.Shape([new THREE.Vector2(left, bottom), new THREE.Vector2(right, bottom), new THREE.Vector2(right, top), new THREE.Vector2(left, top)])
+}
+
+interface Opening {
+  /** The middle, measured along the wall from its own middle. Seen from inside, more is further right. */
+  at: number
+  bottom: number
+  width: number
+  height: number
+  panes: number
+}
+
+/** A wall that faces +z. The windows are holes, so that the garden can be seen through them. */
+function makeWall(length: number, color: number, openings: Opening[]): THREE.Group {
+  const plaster = rectangle(-length / 2, 0, length, WALL_HEIGHT)
+  const wall = group(
+    box([length, 0.16, 0.3], TIMBER, [0, WALL_HEIGHT - 0.08, 0], { pattern: 'grain' }),
+    box([length - 0.45, 0.18, 0.06], DARK_WOOD, [0, 0, 0.13]),
+  )
+  for (const { at, bottom, width, height, panes } of openings) {
+    plaster.holes.push(rectangle(at - width / 2, bottom, width, height))
+    const bars = windowBars(width, height, panes)
+    bars.position.set(at, bottom, 0.13)
+    wall.add(bars)
+  }
+  wall.add(part(new THREE.ExtrudeGeometry(plaster, { depth: 0.2, bevelEnabled: false }), color, [0, 0, -0.1]))
+  return wall
+}
+
+/** Hangs over the stove, with a chimney through the roof. */
+function makeHood(): THREE.Group {
+  const copper = 0xc98a62
+  const rim = 0xa8694f
+  // Four sides, turned so that they are flat to the wall.
+  const funnel = new THREE.CylinderGeometry(0.36, 0.98, 0.62, 4, 1).rotateY(Math.PI / 4).scale(1, 1, 0.66)
+  return group(
+    box([1.42, 0.14, 0.94], rim, [0, 0, 0.47]),
+    part(funnel, copper, [0, 0.45, 0.46]),
+    box([0.5, 1, 0.36], copper, [0, 0.74, 0.3]),
+    box([0.62, 0.1, 0.48], rim, [0, 1.7, 0.3]),
+  )
+}
+
 /** Grass around the café, with two stones in front of the door. */
 function makeGarden(stage: Stage): void {
-  const grass = new THREE.Shape([new THREE.Vector2(-6.8, -6.55), new THREE.Vector2(6.8, -6.55), new THREE.Vector2(6.8, 6.55), new THREE.Vector2(-6.8, 6.55)])
-  stage.place(ground(grass, GARDEN, 0.28, 0x9db57a, { pattern: 'leaves', scale: 0.3 }), [0, GARDEN, -0.25])
+  stage.place(ground(rectangle(-6.8, -6.55, 13.6, 13.1), GARDEN, 0.28, 0x9db57a, { pattern: 'leaves', scale: 0.3 }), [0, GARDEN, -0.25])
   stage.place(box([13.3, 0.3, 12.8], 0x9a7452, [0, 0, 0], { pattern: 'grain', scale: 0.4 }), [0, GARDEN - 0.43, -0.25])
   for (const [x, z] of [[-5.75, 1.9], [-6.25, 2.05]] as const) stage.place(rod(0.32, 0.34, 0.08, 0xc6bca8), [x, GARDEN + 0.04, z])
 }
