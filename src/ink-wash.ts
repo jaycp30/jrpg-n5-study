@@ -5,6 +5,8 @@ import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js'
 const CLOUD_SPEED = 14
 /** Slow clouds do not need more, and a low rate saves battery. */
 const SKY_FRAMES_PER_SECOND = 15
+/** The soft shading in corners is drawn smaller in a large window, which would be slow otherwise. */
+const MOST_CORNER_PIXELS = 1_000_000
 
 const NOISE = /* glsl */ `
   float hash(vec2 p) {
@@ -277,8 +279,59 @@ export class InkWash {
     depthBuffer: false,
   })
   readonly #white = new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide })
+  /** How closed in each place is, from 0 to 1. It is soft, so a small picture is enough. */
+  readonly #corners = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false })
+  readonly #cornerShading = new THREE.ShaderMaterial({
+    uniforms: {
+      tShape: { value: this.#shape.textures[0] },
+      uSize: { value: new THREE.Vector2() },
+      uPixelsPerUnit: { value: 1 },
+    },
+    depthTest: false,
+    depthWrite: false,
+    vertexShader: FULL_SCREEN,
+    fragmentShader: /* glsl */ `
+      uniform sampler2D tShape;
+      uniform vec2 uSize;
+      uniform float uPixelsPerUnit;
+      varying vec2 vUv;
+
+      /** How far away things still darken each other, in units of the scene. */
+      const float REACH = 0.6;
+      const float SAMPLES = 12.0;
+
+      bool isSolid(float id) {
+        return id > 0.5 && id < ${MIST}.0 - 0.5;
+      }
+
+      void main() {
+        vec4 here = texture2D(tShape, vUv);
+        float closed = 0.0;
+        if (isSolid(here.z)) {
+          vec3 normal = vec3(here.xy, sqrt(max(0.0, 1.0 - dot(here.xy, here.xy))));
+          // Each pixel in a block of 4 by 4 looks in other directions. The picture averages the block.
+          vec2 cell = mod(floor(gl_FragCoord.xy), 4.0);
+          float turn = (cell.x + 4.0 * cell.y) / 16.0;
+          for (float i = 0.0; i < SAMPLES; i++) {
+            float angle = (i + turn) * 2.39996;
+            vec2 offset = vec2(cos(angle), sin(angle)) * REACH * sqrt((i + 0.2 + 0.8 * turn) / SAMPLES);
+            vec4 there = texture2D(tShape, vUv + offset * uPixelsPerUnit / uSize);
+            if (!isSolid(there.z)) continue;
+            vec3 way = vec3(offset, here.w - there.w);
+            float distance = length(way);
+            // The small amount taken off keeps flat and gently curved surfaces clean.
+            closed += max(0.0, dot(normal, way) / distance - 0.12) * (1.0 - smoothstep(REACH * 0.5, REACH * 1.6, distance));
+          }
+        }
+        gl_FragColor = vec4(closed / SAMPLES, 0.0, 0.0, 1.0);
+      }
+    `,
+  })
+  readonly #cornersQuad = new FullScreenQuad(this.#cornerShading)
   readonly #picture = new THREE.ShaderMaterial({
     uniforms: {
+      tCorners: { value: this.#corners.texture },
+      uCornersSize: { value: new THREE.Vector2() },
       tShape: { value: this.#shape.textures[0] },
       tColor: { value: this.#shape.textures[1] },
       tLight: { value: this.#light.texture },
@@ -296,6 +349,8 @@ export class InkWash {
       uniform sampler2D tShape;
       uniform sampler2D tColor;
       uniform sampler2D tLight;
+      uniform sampler2D tCorners;
+      uniform vec2 uCornersSize;
       uniform float uPen;
       uniform float uLamps;
       ${ON_PAPER}
@@ -370,9 +425,18 @@ export class InkWash {
         // Around a lamp the colours come back, but warmer.
         color = min(color * mix(tone * hour, vec3(1.1, 0.88, 0.62), lamp), 1.0);
 
+        // Paint collects where things meet.
+        float corner = 0.0;
+        // From the point between four pixels, four reads cover a whole block of 4 by 4 evenly.
+        vec2 between = floor(washUv * uCornersSize + 0.5);
+        for (int i = 0; i < 4; i++) {
+          corner += 0.25 * texture2D(tCorners, (between + vec2(i % 2, i / 2) * 2.0 - 1.0) / uCornersSize).r;
+        }
+        corner = smoothstep(0.015, 0.24, corner + cloudy * 0.05);
+
         float pool = fbm(p * 0.011 + 7.0);
-        float density = 1.0 + (pool - 0.5) * 2.0 + (tooth - 0.5) * 0.55 + smoothstep(0.02, 0.4, edge) * 0.6;
-        color = pigment(color, density);
+        float density = 1.0 + (pool - 0.5) * 2.0 + (tooth - 0.5) * 0.55 + smoothstep(0.02, 0.4, edge) * 0.6 + corner * 0.8;
+        color = pigment(color, density) * mix(vec3(1.0), vec3(0.68, 0.62, 0.7), corner);
         // Thin places where the paper shows through.
         float thin = smoothstep(0.56, 0.8, fbm(p * 0.016 + 120.0)) * smoothstep(0.6, 0.9, light);
         color = mix(color, paper * mix(vec3(1.0), MOONLIGHT, uNight * (1.0 - lamp)), (0.08 + 0.5 * thin) * (1.0 - 0.6 * uNight));
@@ -489,6 +553,8 @@ export class InkWash {
   }
 
   #drawRoom(): void {
+    this.#renderer.setRenderTarget(this.#corners)
+    this.#cornersQuad.render(this.#renderer)
     this.#renderer.setRenderTarget(this.#room)
     this.#quad.render(this.#renderer)
     this.#renderer.setRenderTarget(null)
@@ -506,6 +572,11 @@ export class InkWash {
     this.#shape.setSize(width * detail, height * detail)
     this.#light.setSize(width * pixelRatio, height * pixelRatio)
     this.#room.setSize(Math.floor(width * pixelRatio), Math.floor(height * pixelRatio))
+    const smaller = Math.min(1, Math.sqrt(MOST_CORNER_PIXELS / (width * height)))
+    this.#corners.setSize(Math.round(width * smaller), Math.round(height * smaller))
+    this.#picture.uniforms.uCornersSize!.value.set(this.#corners.width, this.#corners.height)
+    this.#cornerShading.uniforms.uSize!.value.set(width, height)
+    this.#cornerShading.uniforms.uPixelsPerUnit!.value = pixelsPerUnit
     this.#picture.uniforms.uSize!.value.set(width, height)
     this.#picture.uniforms.uPen!.value = THREE.MathUtils.clamp(pixelsPerUnit / 64, 0.55, 1.4)
   }
